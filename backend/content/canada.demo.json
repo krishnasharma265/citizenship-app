@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "kind": "source",
+      "key": "regions",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html",
+      "title": {
+        "en": "Discover Canada · regions",
+        "fr": "Découvrir le Canada · régions"
+      },
+      "locator": "Province/Territory and Capital City",
+      "authority": {
+        "en": "Government of Canada",
+        "fr": "Gouvernement du Canada"
+      }
+    },
+    {
+      "kind": "source",
+      "key": "application",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how.html",
+      "title": {
+        "en": "Applying for Canadian citizenship",
+        "fr": "Demande de citoyenneté canadienne"
+      },
+      "locator": "How to apply",
+      "authority": {
+        "en": "Government of Canada",
+        "fr": "Gouvernement du Canada"
+      }
+    },
+    {
+      "kind": "chapter",
+      "key": "geography",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "title": {
+        "en": "Canada’s regions",
+        "fr": "Les régions du Canada"
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "topic",
+      "key": "central",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "chapter": {
+        "key": "geography",
+        "revision": 1
+      },
+      "title": {
+        "en": "Central Canada",
+        "fr": "Le centre du Canada"
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "key": "provinces",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "topic": {
+        "key": "central",
+        "revision": 1
+      },
+      "title": {
+        "en": "Recognize provinces",
+        "fr": "Reconnaître les provinces"
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "key": "capitals",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "topic": {
+        "key": "central",
+        "revision": 1
+      },
+      "prerequisites": [
+        {
+          "key": "provinces",
+          "revision": 1
+        }
+      ],
+      "title": {
+        "en": "Match capitals to provinces",
+        "fr": "Associer les capitales aux provinces"
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "key": "ontario",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "topic": {
+        "key": "central",
+        "revision": 1
+      },
+      "concepts": [
+        {
+          "key": "capitals",
+          "revision": 1
+        }
+      ],
+      "title": {
+        "en": "Locating Toronto",
+        "fr": "Situer Toronto"
+      },
+      "body": {
+        "en": "Toronto is the capital of Ontario. Find both names on a map and identify which one names a city.",
+        "fr": "Toronto est la capitale de l’Ontario. Repérez ces deux noms sur une carte et indiquez lequel désigne une ville."
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "question",
+      "key": "demo-one",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "concepts": [
+        {
+          "key": "capitals",
+          "revision": 1
+        }
+      ],
+      "pool": "practice",
+      "format": "multiple_choice",
+      "difficulty": "introductory",
+      "prompt": {
+        "en": "Which city is Ontario’s capital?",
+        "fr": "Quelle ville est la capitale de l’Ontario ?"
+      },
+      "options": [
+        {
+          "key": "a",
+          "label": {
+            "en": "Ottawa",
+            "fr": "Ottawa"
+          }
+        },
+        {
+          "key": "b",
+          "label": {
+            "en": "Toronto",
+            "fr": "Toronto"
+          }
+        },
+        {
+          "key": "c",
+          "label": {
+            "en": "Montréal",
+            "fr": "Montréal"
+          }
+        }
+      ],
+      "correct": "b",
+      "explanation": {
+        "en": "Toronto is the provincial capital of Ontario.",
+        "fr": "Toronto est la capitale provinciale de l’Ontario."
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "question",
+      "key": "demo-two",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "concepts": [
+        {
+          "key": "provinces",
+          "revision": 1
+        }
+      ],
+      "pool": "mock",
+      "format": "true_false",
+      "difficulty": "introductory",
+      "prompt": {
+        "en": "Ontario and Quebec are provinces in Central Canada.",
+        "fr": "L’Ontario et le Québec sont des provinces du centre du Canada."
+      },
+      "options": [
+        {
+          "key": "true",
+          "label": {
+            "en": "True",
+            "fr": "Vrai"
+          }
+        },
+        {
+          "key": "false",
+          "label": {
+            "en": "False",
+            "fr": "Faux"
+          }
+        }
+      ],
+      "correct": "true",
+      "explanation": {
+        "en": "The central region includes both provinces.",
+        "fr": "La région centrale comprend les deux provinces."
+      },
+      "sources": [
+        {
+          "key": "regions",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "kind": "guide",
+      "key": "planning",
+      "revision": 1,
+      "review_due": "2027-06-01",
+      "reuse": "pending",
+      "sources": [
+        {
+          "key": "application",
+          "revision": 1
+        }
+      ],
+      "title": {
+        "en": "Planning your application",
+        "fr": "Planifier votre demande"
+      },
+      "disclaimer": {
+        "en": "General study aid only. Check the official instructions for your situation.",
+        "fr": "Information générale seulement. Consultez les instructions officielles pour votre situation."
+      },
+      "steps": [
+        {
+          "instruction": {
+            "en": "Start with the official application page.",
+            "fr": "Commencez par la page officielle de demande."
+          },
+          "checklist": [
+            {
+              "en": "Locate the current instructions.",
+              "fr": "Repérez les instructions à jour."
+            }
+          ],
+          "handoff": "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how.html"
+        },
+        {
+          "instruction": {
+            "en": "Prepare your document list.",
+            "fr": "Préparez votre liste de documents."
+          },
+          "checklist": [
+            {
+              "en": "Check each document against the applicable government checklist.",
+              "fr": "Comparez chaque document à la liste officielle applicable."
+            }
+          ],
+          "handoff": "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how.html"
+        }
+      ]
+    }
+  ]
+}

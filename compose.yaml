@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-citizenpath}
+      POSTGRES_DB: ${POSTGRES_DB:-citizenpath}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local password in .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    image: ${COMPOSE_PROJECT_NAME}-backend
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment: &application
+      CITIZENPATH_JWT_KEY: ${CITIZENPATH_JWT_KEY:?Generate a JWT signing key}
+      CITIZENPATH_ENVELOPE_KEY: ${CITIZENPATH_ENVELOPE_KEY:?Generate an encryption key}
+      CITIZENPATH_PUBLIC_ORIGIN: ${CITIZENPATH_PUBLIC_ORIGIN:-http://localhost:8000}
+      CITIZENPATH_MAIL_MODE: ${CITIZENPATH_MAIL_MODE:-development}
+      CITIZENPATH_SMTP_HOST: ${CITIZENPATH_SMTP_HOST:-}
+      CITIZENPATH_SMTP_USER: ${CITIZENPATH_SMTP_USER:-}
+      CITIZENPATH_SMTP_PASSWORD: ${CITIZENPATH_SMTP_PASSWORD:-}
+      CITIZENPATH_SMTP_PORT: ${CITIZENPATH_SMTP_PORT:-465}
+      CITIZENPATH_MAIL_SENDER: ${CITIZENPATH_MAIL_SENDER:-noreply@localhost}
+      CITIZENPATH_ENVIRONMENT: ${CITIZENPATH_ENVIRONMENT:-development}
+      CITIZENPATH_LOG_LEVEL: ${CITIZENPATH_LOG_LEVEL:-INFO}
+      CITIZENPATH_TRUSTED_HOSTS: '${CITIZENPATH_TRUSTED_HOSTS:-["localhost","127.0.0.1"]}'
+      CITIZENPATH_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-citizenpath}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-citizenpath}
+      CITIZENPATH_POOL_SIZE: ${CITIZENPATH_POOL_SIZE:-5}
+      CITIZENPATH_MAX_OVERFLOW: ${CITIZENPATH_MAX_OVERFLOW:-5}
+      CITIZENPATH_POOL_TIMEOUT: ${CITIZENPATH_POOL_TIMEOUT:-5}
+      CITIZENPATH_CONNECTION_TIMEOUT: ${CITIZENPATH_CONNECTION_TIMEOUT:-3}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5).close()"]
+      interval: 5s
+      timeout: 6s
+      retries: 10
+
+  worker:
+    image: ${COMPOSE_PROJECT_NAME}-backend
+    pull_policy: never
+    environment: *application
+    command: ["python", "-m", "citizenpath.workers.run"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 60s
+
+  postgres-test:
+    profiles: ["test"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cp_test
+      POSTGRES_DB: cp_test
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Set a separate test password}
+    ports:
+      - "127.0.0.1:55433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cp_test", "-d", "cp_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres_data:

@@ -1,0 +1,1262 @@
+{
+  "$defs": {
+    "Chapter": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "chapter",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "title"
+      ],
+      "title": "Chapter",
+      "type": "object"
+    },
+    "Concept": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "concept",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        },
+        "topic": {
+          "$ref": "#/$defs/Ref"
+        },
+        "prerequisites": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 64,
+          "title": "Prerequisites",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "title",
+        "topic"
+      ],
+      "title": "Concept",
+      "type": "object"
+    },
+    "Guide": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "guide",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        },
+        "disclaimer": {
+          "$ref": "#/$defs/Translation"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "title",
+        "disclaimer",
+        "steps"
+      ],
+      "title": "Guide",
+      "type": "object"
+    },
+    "Lesson": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "lesson",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        },
+        "body": {
+          "$ref": "#/$defs/Translation"
+        },
+        "topic": {
+          "$ref": "#/$defs/Ref"
+        },
+        "concepts": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Concepts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "title",
+        "body",
+        "topic",
+        "concepts"
+      ],
+      "title": "Lesson",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Translation"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "question",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "format": {
+          "enum": [
+            "multiple_choice",
+            "true_false"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "prompt": {
+          "$ref": "#/$defs/Translation"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "correct": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Correct",
+          "type": "string"
+        },
+        "explanation": {
+          "$ref": "#/$defs/Translation"
+        },
+        "pool": {
+          "enum": [
+            "practice",
+            "mock"
+          ],
+          "title": "Pool",
+          "type": "string"
+        },
+        "difficulty": {
+          "enum": [
+            "introductory",
+            "intermediate",
+            "advanced"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "concepts": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Concepts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "format",
+        "prompt",
+        "options",
+        "correct",
+        "explanation",
+        "pool",
+        "difficulty",
+        "concepts"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "revision"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "rule",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "legal_reference": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "Legal Reference",
+          "type": "string"
+        },
+        "statement": {
+          "$ref": "#/$defs/Translation"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "legal_reference",
+        "statement"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "source",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "url": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "Url",
+          "type": "string"
+        },
+        "authority": {
+          "$ref": "#/$defs/Translation"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        },
+        "locator": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "Locator",
+          "type": "string"
+        },
+        "legal_reference": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Legal Reference"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "url",
+        "authority",
+        "title",
+        "locator"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "instruction": {
+          "$ref": "#/$defs/Translation"
+        },
+        "checklist": {
+          "items": {
+            "$ref": "#/$defs/Translation"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Checklist",
+          "type": "array"
+        },
+        "handoff": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "Handoff",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instruction",
+        "checklist",
+        "handoff"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Topic": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_-]{0,79}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "topic",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "title": {
+          "$ref": "#/$defs/Translation"
+        },
+        "chapter": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "review_due",
+        "sources",
+        "title",
+        "chapter"
+      ],
+      "title": "Topic",
+      "type": "object"
+    },
+    "Translation": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "En",
+          "type": "string"
+        },
+        "fr": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "^[^<>\\x00]+$",
+          "title": "Fr",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Translation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "items": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "chapter": "#/$defs/Chapter",
+            "concept": "#/$defs/Concept",
+            "guide": "#/$defs/Guide",
+            "lesson": "#/$defs/Lesson",
+            "question": "#/$defs/Question",
+            "rule": "#/$defs/Rule",
+            "source": "#/$defs/Source",
+            "topic": "#/$defs/Topic"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Source"
+          },
+          {
+            "$ref": "#/$defs/Rule"
+          },
+          {
+            "$ref": "#/$defs/Chapter"
+          },
+          {
+            "$ref": "#/$defs/Topic"
+          },
+          {
+            "$ref": "#/$defs/Concept"
+          },
+          {
+            "$ref": "#/$defs/Lesson"
+          },
+          {
+            "$ref": "#/$defs/Question"
+          },
+          {
+            "$ref": "#/$defs/Guide"
+          }
+        ]
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "items"
+  ],
+  "title": "Bundle",
+  "type": "object"
+}

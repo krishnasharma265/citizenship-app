@@ -29,3 +29,15 @@ temp/
 # Agent execution data
 artifacts/
 sandbox_data/
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+.aws/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
