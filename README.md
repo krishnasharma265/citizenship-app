@@ -1,6 +1,6 @@
 # CitizenPath Canada
 
-Phase 4 adds the Canadian bilingual curriculum, editorial workflow, source registry, guidance and question bank to the account and mail services. The [API blueprint](docs/API_DOCUMENTATION.md) also describes future operations.
+Phase 7 adds learner progress, lesson completion and descriptive analytics to practice and timed Canadian mock examinations. CitizenPath is an independent Canadian study tool with no government affiliation.
 
 ## Local Docker Compose
 
@@ -131,3 +131,25 @@ uv run python -m citizenpath.import_content content/canada.demo.json --apply
 ```
 
 All new records start as drafts. Empty learner lists are expected until independent approval. See [content authoring](docs/CONTENT_AUTHORING_GUIDE.md), [content model](docs/architecture/CONTENT_MODEL.md) and [API](docs/API_DOCUMENTATION.md). The shipped sample is for development only. There are no practice attempts, scoring or mock delivery endpoints.
+
+## Phase 5 practice
+
+Use the existing backend, PostgreSQL and worker setup above. Apply `alembic upgrade head` from the locked backend environment before starting the API and keep the worker running for guest cleanup. No new dependencies or configuration keys are required.
+
+Get the CSRF context and send a JSON POST to `/api/v1/practice/sessions` with `{"locale":"fr","length":1}`. Keep the returned guest token in memory or authenticate with a bearer token at creation. The [API contract](docs/API_DOCUMENTATION.md#phase-5-practice) covers resumption and answers. With only the draft bundle, expect HTTP 409. For the automated round trip use the isolated test database instructions above and run `.venv/bin/pytest tests/test_practice.py -q` from backend. Never publish demo content to enable practice.
+
+## Phase 6 mock examinations
+
+Use the existing PostgreSQL, API and worker services. Apply migrations from the configured backend environment with `.venv/bin/alembic upgrade head`. Run the API and `.venv/bin/python -m citizenpath.workers.run` against the same database. No new dependencies or secrets are required.
+
+An authenticated learner starts with `POST /api/v1/attempts`, a fresh UUID Idempotency-Key, Origin, CSRF context and `{"locale":"en"}` or `{"locale":"fr"}`. Keep the attempt ID, server deadline and ETag. See [HTTP examples](docs/API_DOCUMENTATION.md#phase-6-mock-examinations) and [engine design](docs/architecture/EXAMINATION_ENGINE.md).
+
+Expect 503 until 20 distinct eligible mock questions are published. The demo bundle remains a draft. For development, run `.venv/bin/pytest tests/test_examinations.py -q` against the isolated test database described above. The suite constructs synthetic inventory through the publication workflow.
+
+## Phase 7 learning progress
+
+From the configured backend environment run `.venv/bin/alembic upgrade head` before starting the API and worker. Existing practice and mock evidence is immediately usable. No aggregate rebuild, dependency installation or new service is needed. Verify system IANA timezone data on deployment hosts.
+
+With a verified learner bearer token, request `GET /api/v1/me/progress?timezone=America%2FToronto`. To record a lesson, fetch `GET /api/v1/lessons/{key}` and send its revision_id to `PUT /api/v1/me/completions/{revision_id}` with the same bearer, Origin and CSRF credentials. An empty curriculum produces null completion percentages. Use the isolated PostgreSQL test setup for `.venv/bin/pytest tests/test_progress.py -q`.
+
+See [dashboard routes](docs/API_DOCUMENTATION.md#phase-7-progress), [metrics and threshold configuration](docs/architecture/PROGRESS_ENGINE.md) and [evidence contract](docs/architecture/LEARNING_EVIDENCE_CONTRACT.md). Readiness only summarizes study targets.

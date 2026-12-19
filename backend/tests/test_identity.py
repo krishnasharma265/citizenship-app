@@ -293,3 +293,40 @@ def test_staff_factor_and_inactive_account(client: TestClient, config: Settings)
     portal.call(update_user, True)
     assert client.get("me").status_code == 401
     assert client.post("auth/refresh").status_code == 401
+
+
+def test_resend_and_cookie_boundary(client: TestClient, config: Settings) -> None:
+    c = client
+    assert isinstance(c.app, FastAPI) and c.portal
+    mail = MemoryEmail()
+    worker = Dispatcher(c.app.state.unit_of_work, Crypto(config).cipher, mail, config.public_origin)
+
+    def receive() -> str:
+        assert c.portal
+        job = c.portal.call(worker.claim)
+        assert job
+        c.portal.call(worker.deliver, *job)
+        return mail.messages[-1][2].split("#token=")[1]
+
+    account = {"email": f"{uuid4().hex}@example.org", "password": "a long passphrase"}
+    for headers in ({"Origin": "null"}, {"X-CSRF-Token": ""}, {"Cookie": ""}):
+        assert c.post("auth/resend", headers=headers, json=account).status_code == 403
+    assert c.post("auth/resend", json=account).status_code == 202
+    assert c.post("auth/register", json=account).status_code == 202
+    old = receive()
+    wrong = account | {"password": "bad passphrase"}
+    assert c.post("auth/resend", json=wrong).status_code == 202
+    assert not c.portal.call(worker.claim)
+    assert c.post("auth/resend", json=account).status_code == 202
+    assert c.post("auth/verify", json={"token": old}).status_code == 401
+    assert c.post("auth/verify", json={"token": receive()}).status_code == 204
+    assert c.post("auth/resend", json=account).status_code == 202
+    assert not c.portal.call(worker.claim)
+    login = c.post("auth/session", json=account)
+    assert set(login.json()) == {"access_token", "token_type", "expires_in"}
+    assert "samesite=strict" in login.headers["set-cookie"].lower()
+    del c.headers["Origin"]
+    assert c.post("auth/refresh").status_code == 403
+    c.headers["Origin"] = config.public_origin
+    c.headers["X-CSRF-Token"] = c.get("auth/context").json()["csrf_token"]
+    assert c.post("auth/refresh").status_code == 200

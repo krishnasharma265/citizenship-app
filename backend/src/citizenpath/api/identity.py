@@ -10,13 +10,20 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy.exc import IntegrityError
 
-from citizenpath.api import content
+from citizenpath.api import content, examinations, practice, progress
 from citizenpath.infrastructure.unit_of_work import UnitOfWork
 from citizenpath.modules.administration.persistence import Catalog
 from citizenpath.modules.authentication.crypto import Crypto
 from citizenpath.modules.authentication.persistence import throttle
 from citizenpath.modules.authentication.public import Actor, Denied, Reused, Tokens
 from citizenpath.modules.authentication.service import Auth
+from citizenpath.modules.examinations.models import Attempts
+from citizenpath.modules.examinations.service import Exams
+from citizenpath.modules.learning.completion import Completions
+from citizenpath.modules.progress.analytics import Policy
+from citizenpath.modules.progress.models import Observations
+from citizenpath.modules.questions.missed import Missed
+from citizenpath.modules.questions.practice import Practice
 from citizenpath.modules.users.public import Accounts, Locale, Profile, Region
 from citizenpath.settings import Settings
 
@@ -27,6 +34,12 @@ class Scope:
     auth: Auth
     users: Accounts
     catalog: Catalog
+    practice: Practice
+    exams: Exams
+    observations: Observations
+    attempts: Attempts
+    completions: Completions
+    missed: Missed
 
 
 class Input(BaseModel):
@@ -40,8 +53,11 @@ class Address(Input):
         return self.email.strip().lower()
 
 
-class Registration(Address):
+class Resend(Address):
     password: str = Field(min_length=12, max_length=256)
+
+
+class Registration(Resend):
     locale: Locale = "en"
 
 
@@ -119,6 +135,20 @@ def router(settings: Settings, crypto: Crypto, bind: Callable[[UnitOfWork], Scop
         if not allowed:
             raise HTTPException(429, headers={"Retry-After": "600"})
 
+    async def study_limit(request: Request, bucket: str) -> None:
+        host = request.client.host if request.client else "unknown"
+        async with request.app.state.unit_of_work() as tx:
+            allowed = await throttle(tx.session, signature(bucket + host), 240)
+            await tx.commit()
+        if not allowed:
+            raise HTTPException(429, headers={"Retry-After": "600"})
+
+    async def practice_limit(request: Request) -> None:
+        await study_limit(request, "practice:")
+
+    async def progress_limit(request: Request) -> None:
+        await study_limit(request, "progress:")
+
     def require(capability: str, roles: frozenset[str] | None = None) -> Callable[..., object]:
         async def actor(request: Request, s: Annotated[Scope, Depends(scope)]) -> Actor:
             auth = request.headers.get("authorization", "")
@@ -167,6 +197,12 @@ def router(settings: Settings, crypto: Crypto, bind: Callable[[UnitOfWork], Scop
             if getattr(exc.orig, "sqlstate", None) != "23505":
                 raise
             await s.tx.rollback()
+
+    @routes.post("/auth/resend", status_code=202)
+    async def resend(request: Request, body: Resend, s: Annotated[Scope, Depends(scope)]) -> None:
+        await limit(request, body.normalized())
+        await s.auth.resend(body.normalized(), body.password)
+        await s.tx.commit()
 
     @routes.post("/auth/recovery", status_code=202)
     async def recovery(
@@ -285,5 +321,14 @@ def router(settings: Settings, crypto: Crypto, bind: Callable[[UnitOfWork], Scop
         await s.tx.commit()
         response.delete_cookie(refresh_cookie, secure=secure, httponly=True, samesite="strict")
 
+    policy = Policy(
+        settings.progress_min_sample,
+        settings.progress_low,
+        settings.progress_strong,
+        settings.progress_gain,
+    )
+    routes.include_router(progress.router(scope, require("self:read"), progress_limit, policy))
+    routes.include_router(examinations.router(scope, require("self:read"), practice_limit))
+    routes.include_router(practice.router(scope, require, practice_limit))
     routes.include_router(content.router(scope, require))
     return routes

@@ -170,7 +170,10 @@ def router(scope: Callable[..., Any], require: Callable[..., Any]) -> APIRouter:
             rows = await s.catalog.browse(kind, key=key)
             if not rows:
                 raise HTTPException(404)
-            return localize(rows[0], locale)
+            view = localize(rows[0], locale)
+            if isinstance(rows[0], Lesson):
+                view["revision_id"] = await s.catalog.lesson_id(rows[0])
+            return view
 
         routes.add_api_route(path, listing, methods=["GET"], name=f"list_{kind}")
         routes.add_api_route(path + "/{key}", detail, methods=["GET"], name=f"get_{kind}")

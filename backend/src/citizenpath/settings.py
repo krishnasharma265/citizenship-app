@@ -39,6 +39,10 @@ class DatabaseSettings(BaseSettings):
 
 
 class Settings(DatabaseSettings):
+    progress_min_sample: int = Field(default=6, ge=2, le=1000)
+    progress_low: int = Field(default=60, ge=1, le=99)
+    progress_strong: int = Field(default=80, ge=1, le=100)
+    progress_gain: int = Field(default=15, ge=1, le=100)
     environment: Literal["development", "testing", "production"] = "development"
     log_level: Literal["INFO", "WARNING", "ERROR"] = "INFO"
     trusted_hosts: tuple[str, ...] = ("localhost", "127.0.0.1")
@@ -58,6 +62,8 @@ class Settings(DatabaseSettings):
 
     @model_validator(mode="after")
     def validate_hosts(self) -> Self:
+        if self.progress_low >= self.progress_strong:
+            raise ValueError("Progress thresholds must be ordered")
         if not self.trusted_hosts or any(
             not host or host != host.strip() or any(c in host for c in " */:@?#")
             for host in self.trusted_hosts

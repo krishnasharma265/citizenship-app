@@ -43,6 +43,42 @@ Security design references include [OWASP password storage guidance](https://che
 
 Separate editor, reviewer and auditor capabilities reuse the authenticated staff and MFA boundary. Authors cannot approve their own work even if their role changes. Withdrawal uses reviewer authorization. Restrict staff JWTs and editorial snapshots as answer-key material. An editor's submitted metadata is an attestation to be checked by the reviewer. The system does not independently prove licensing, official accuracy or translation equivalence.
 
-Public selection uses allowlisted fields and opaque option identifiers. Learners cannot choose the mock pool. Keep mock material out of public data exports, search indexes, logs and future model context. Review prose and option ordering for accidental clues. No public route grades an answer.
+Public selection uses allowlisted fields and opaque option identifiers. Learners cannot choose the mock pool. Keep mock material out of public data exports, search indexes, logs and future model context. Review prose and option ordering for accidental clues. Only scoped practice feedback and finalized examination review expose authorized answers.
 
 Render content as text. The service validates specific HTTPS government hosts without making requests to supplied URLs. Check URLs and redirects manually at review. Set ingestion size and rate limits at the deployment edge. Protect database DDL and trigger ownership separately from runtime access. Exercise emergency source withdrawal before release. Treat staff UUIDs and audit metadata as restricted information.
+
+## Phase 5 practice controls
+
+Treat X-Practice-Token as a bearer secret. Redact it, cookies, authorization, idempotency keys and response bodies at every proxy. Use TLS and no-store. Guest credentials have 256 random bits. The database stores only a token digest and a keyed choice proof for replay, with no guest outcome, account or observation. Check expiry on access. The worker prunes expired sessions on its five-minute maintenance cycle. Monitor cleanup lag and restrict database backups.
+
+Practice session, answer and history traffic shares a separate PostgreSQL bucket of 240 requests per client address per ten minutes. Configure trusted proxy forwarding and tune shared-network limits before release. Rate limits reduce automated collection but legitimate feedback can still be copied. Restrict request sizes at the edge.
+
+Authorization precedes turn lookup. Only the current turn accepts a new answer. Session locks serialize races. Invalid, withdrawn, expired or superseded pins fail closed on retrieval and grading, including retries. Prior outcome metadata remains until account erasure. No feedback is cached. Test dependency withdrawal and review retention, abuse controls and lock contention before public use.
+
+## Phase 6 mock examination controls
+
+Require verified active accounts and live sessions. Resolve learner IDs from the authenticated actor. Never accept client clocks, score fields, timer overrides, pool selectors or arbitrary revision lists. The existing practice network bucket also covers examination routes. Monitor contention and content harvesting before releasing review. Keep bearer tokens, answer payloads, attempt results and review out of logs and shared caches. Restrict database roles and trigger ownership.
+
+Account then attempt locking, database time and whole-attempt optimistic versions protect saves and finalization. Worker recovery relies on PostgreSQL rollback and row locks. Audit actual database clock synchronization, stuck sweeps, pool sizing, retention and backup erasure. Scores are educational only. No identity documents, surveillance or eligibility decisions. Production rights and translation review, security testing and performance validation remain open.
+
+## Phase 7 learner analytics
+
+Derive ownership from the verified account and live session on every request. No staff learner selector or guest analytics exists. Completion requires Origin and CSRF protection. Dashboard routes and completion share a dedicated PostgreSQL limit of 240 requests per network address per ten minutes, separate from exam saves. Maintain trusted proxy configuration and no-store responses.
+
+Treat timestamps, topic weaknesses, scores and completion records as private learner information. Exclude these, bearer credentials and query strings from telemetry. Timezone is supplied per request and is not profile data. Reject unknown zones and oversized windows. Preserve account cascade deletion, assess backup retention and verify database trigger privileges before launch.
+
+The application composes current missed prompts through questions after restricting misses to owned practice evidence. No mock-only identities, answer keys, invalid explanations or unapproved lessons appear in those prompts. Progress receives only evidence and curriculum metadata. Educational indicators carry no official prediction. Review accessible bilingual labels and privacy language before public display.
+
+## Phase 8B native sessions
+
+[Mobile authentication](MOBILE_AUTHENTICATION.md) preserves the browser boundary. Origin and CSRF remain mandatory for writes, including resend. Native code can supply Origin, so it provides no proof of app identity. Authenticate with existing credentials and revalidate live sessions on the backend. Preserve rotation, used-token family revocation, password-reset invalidation and existing rate limits.
+
+Never log email links, cookie headers, bearer values, passwords or response bodies. Keep OS backups excluded and protect the refresh secret with platform storage. Restrict HTTP to local development. Validate real secure-storage behaviour, reinstall and locked-device handling before release. Offline erasure cannot revoke a server session. A failed local deletion requires retry and a lost rotation response may invalidate the family on retry.
+
+## Phase 8G account controls and guidance
+
+- Scope profile, sessions and learning data to the active authentication generation. Match the in-memory access token’s session ID against the server list only as a display and ordering hint. Backend ownership checks authorize every revocation. The bulk control covers only listed sessions and may partially succeed. Confirm destructive actions and refresh after ambiguous failures.
+- Use the profile version for conditional writes. Keep fresh deletion proof in transient form state, clear it on submission and never automatically retry DELETE /me. A 401 prompts a separate session check. On confirmed closure or current-session revocation, drain any in-flight refresh, clear credentials and invalidate learner data. A storage failure keeps the shell locked. A 202 acknowledges closure and queued erasure. Verify worker completion and backup handling separately.
+- Device settings contain only language, theme and bold text. Test Android SharedPreferences and iOS UserDefaults on hardware, including restart, reinstall, platform privacy declarations and account changes. Never store identifiers, session lists, credentials, check marks or learning history in preferences.
+- Public guidance uses the publication-filtered list and detail endpoints and requires exact source revisions. Refresh on resume and UTC date rollover. Confirm the full external URL and recheck the guide, references and target before handoff. Allow only HTTPS and the exact hosts www.canada.ca, ircc.canada.ca, www.ircc.canada.ca and laws-lois.justice.gc.ca. Reject credentials, ports, deceptive authorities, whitespace and backslashes. Pass only the URL to the platform. Further browser redirects are outside app control.
+- All in-app privacy and terms text remains draft material. Require independent legal, privacy, bilingual and accessibility review, verified support contacts, current rights and publication approval before release. No immigration records, identity documents or checklist submissions are accepted.

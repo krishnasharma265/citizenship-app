@@ -102,3 +102,32 @@ The release ledger uses a globally unique external key, unique key and revision 
 A unit of work controls imports and actions. Dry-run flushes and rolls back. PostgreSQL sequence values may advance without a committed row. Separate editorial transactions revalidate references and versions under the publication lock. Effective and review cutoffs use calendar dates evaluated in UTC. A recursive query blocks descendants independently of background workers.
 
 Use alembic upgrade head, current and check before enabling staff traffic. Downgrade to 39be6d18f7f2 removes all publication and educational data, including audit history. Rehearse only on disposable copies. Preserve production backups.
+
+## Phase 5 implemented practice schema
+
+Alembic `2eb0f5165dd5` follows `980d51d34974`. Apply before API and worker rollout. Downgrade drops all three new tables and their data.
+
+- Questions owns `questions_practice_session`. A row has either an account FK or a guest token digest, a locale, bounded size, UTC start and nullable completion. The learner/start/id index supports history and guest pruning.
+- `questions_practice_turn` uses a composite session and immutable question revision PK plus a unique ordinal per session. JSONB stores shuffled indices into the frozen translated options. The first unanswered ordinal is current. The nullable unique submission UUID, choice proof, timestamp and learner-only correctness share that row. Completion commits with the last answer. Session deletion cascades to turns.
+- Progress owns `progress_observation`. The submission UUID doubles as event PK and origin, replacing a second origin column. One practice event retains all exact concept key/revision pairs in JSONB, a question revision UUID, learner, outcome and UTC time. Index by learner, evidence and time. Revision IDs are logical references in progress. Questions retains the physical FK. Erasure cascades from the account to sessions and observations.
+
+The caller locks the account for authenticated access, then the owned session row. The shared publication advisory lock protects pinned reads against exclusive editorial changes through transaction end. The recorder uses the same SQLAlchemy session and never commits independently. Identical events have one effect and conflicting payloads abort. No timed exam schema or derived mastery state is involved.
+
+## Phase 6 examination persistence
+
+Revision `6bb9e08194f5` follows `2eb0f5165dd5`. Run before starting the upgraded API or worker. Downgrade destroys attempts, pins and mock evidence. Back up and verify recovery first.
+
+- `examinations_attempt` has a UUID primary key, cascading account FK, unique learner and creation key, locale, specification JSONB, UTC start and deadline, optimistic version, state, answer map, finalized time and result JSONB. A partial deadline/id index covers IN_PROGRESS. State checks require a score document only for COMPLETED.
+- `examinations_item` has a composite attempt/position key, distinct identity and distinct revision per attempt, an FK to the immutable question snapshot and a JSONB array of ordered choice UUIDs. Triggers freeze item updates, guard deletion outside parent removal, and reject changes to terminal attempts, specification, identity or timing. Account erasure cascades through attempts to pins.
+- The initial proposed separate specification and answer tables become an immutable specification snapshot and a small mutable revision-to-choice map. This preserves old rule values and supports a single attempt lock. Updating a choice rewrites the bounded map. Option membership is validated by the service. No answer keys or explanations are copied into attempt rows.
+- `progress_observation` now accepts mock evidence. Each event is unique to one attempt/revision pair and carries exact concept references. No parallel practice event is emitted.
+
+See [transaction sequence](architecture/EXAMINATION_ENGINE.md).
+
+## Phase 7 evidence and reporting
+
+Migration `9ec0039a5560` follows `6bb9e08194f5`. The existing progress_observation table now stores lesson completion with null correctness. A check requires nonempty concepts and non-null correctness on practice and mock answers. Partial uniqueness on learner and lesson revision plus deterministic event IDs protects concurrent completions. A trigger blocks rewriting or directly deleting evidence while the account exists. Account deletion still cascades. Downgrade removes lesson evidence, the trigger and new indexes and restores the prior correctness constraint. Back up first.
+
+The learner/time/id index serves bounded activity windows. The earlier evidence-kind index remains. A partial learner/finalized index covers COMPLETED examination outcome queries. Outcomes come from immutable examination results without duplicating events. Batches insert in deterministic ID order with one conflict reconciliation query when needed. Every producer retains its existing unit of work. No aggregate tables, cross-module updates or backfills were added.
+
+The [evidence contract](architecture/LEARNING_EVIDENCE_CONTRACT.md) defines identity, transaction and erasure semantics. [Analytics](architecture/PROGRESS_ENGINE.md) describes the hierarchy and time-window projections.

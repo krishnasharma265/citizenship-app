@@ -40,6 +40,16 @@ class Auth:
         self.db.add_credential(user.id, email, encoded)
         await self.send(user, email, "verify")
 
+    async def resend(self, email: str, password: str) -> None:
+        uid = await self.db.owner(email)
+        if uid and (user := await self.users.lock(uid)) and user.status == "pending":
+            cred = await self.db.credential(uid)
+            if cred and await self.crypto.matches(password, cred.password_hash):
+                await self.invalidate_actions(uid)
+                await self.send(user, email, "verify")
+            return
+        await self.crypto.hash(password)
+
     async def recover(self, email: str) -> None:
         uid = await self.db.owner(email)
         if uid and (user := await self.users.lock(uid)) and user.status in {"active", "pending"}:

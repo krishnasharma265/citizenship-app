@@ -62,3 +62,40 @@ class ApprovedQuestions(Protocol):
     async def select_questions(
         self, pool: Pool, locale: Locale, limit: int, concept: str | None = None
     ) -> list[dict[str, object]]: ...
+
+
+class Selection(Value):
+    locale: Locale
+    length: int = Field(default=10, ge=1, le=50, strict=True)
+    chapter: Key | None = None
+    topic: Key | None = None
+    concept: Key | None = None
+    difficulty: Literal["introductory", "intermediate", "advanced"] | None = None
+
+
+class PracticeBank(Protocol):
+    async def candidates(self, filters: Selection) -> list[UUID]: ...
+    async def pinned(self, revision: UUID) -> Question | None: ...
+    async def resolve(self, ref: Ref, locale: Locale) -> dict[str, object] | None: ...
+
+
+class MockItem(Value):
+    revision: UUID
+    identity: Key
+    options: tuple[UUID, ...]
+
+
+class Mark(Value):
+    correct: bool
+    concepts: tuple[Ref, ...]
+    feedback: dict[str, object]
+
+
+class MockBank(Protocol):
+    async def draw(self, count: int, formats: tuple[str, ...]) -> list[MockItem]: ...
+    async def present(
+        self, items: tuple[MockItem, ...], locale: Locale
+    ) -> list[dict[str, object]]: ...
+    async def assess(
+        self, items: tuple[MockItem, ...], locale: Locale, answers: dict[UUID, UUID]
+    ) -> list[Mark]: ...

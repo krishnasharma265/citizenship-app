@@ -1,6 +1,49 @@
 # CitizenPath project progress
 
-**Current status** — Canada only. Architecture approved. Phase 4 content foundation implemented. Public release and further phases remain unapproved. Earlier entries describe historical status.
+**2026-12-19 · Canada only · Backend Phases 1–7 and Phase 8G mobile profile, settings and guidance implemented.** Native device validation remains open. Phase 8H and public release are pending approval. The development bundle contains ten drafts and zero approved items.
+
+## Completed implementation and recorded results
+
+Each backend row gives the final local suite for that phase, including earlier tests. Counts are cumulative. See the [test report](TEST_REPORT.md) for commands and limitations.
+
+| Phase | Delivered | Pytest | Other recorded evidence |
+|---|---|---|---|
+| 1 · Foundation | FastAPI factory, settings, logging, error handling, liveness, Docker and CI configuration | 11 passed in 0.20 s | Local and container liveness verified |
+| 2 · Persistence | Async PostgreSQL, scoped transactions, Alembic and readiness | 22 passed in 0.59 s | Database outage returned readiness 503 and liveness 200. Readiness recovered to 200 |
+| 3 · Identity | Profiles, authentication, session revocation, recovery, account erasure and transactional email | 28 passed in 3.87 s | Compose exercised synthetic accounts and worker deletion |
+| 4 · Canadian content | Bilingual revisions, sources, learning hierarchy, question pools, guidance, editorial controls and imports | 46 passed in 5.29 s, zero skipped | Ruff lint and format passed across 58 files. Strict Mypy passed on 57 source files |
+| 5 · Practice | Filtered bilingual sessions, guest feedback, authenticated history and atomic observations | 53 passed in 35.76 s, zero skipped | PostgreSQL 17 migration round trip and drift check passed. Ruff checked 66 files and strict Mypy checked 65 |
+| 6 · Mock examinations | Authenticated timed attempts, recovery, grading, review and atomic mock evidence | 59 passed in 49.25 s, zero skipped | Migration round trip and drift check passed. Ruff checked 73 files and strict Mypy checked 72 |
+| 7 · Progress | Lesson completion, analytics, missed practice questions and educational readiness | 68 passed in 59.47 s, zero skipped | Migration round trip passed. Ruff checked 79 files and strict Mypy checked 78 |
+
+Ruff and Mypy passed in each phase. Each suite recorded one Starlette TestClient warning about deprecated httpx integration. Phase 4 added 18 cases. Alembic upgraded, rolled back to `39be6d18f7f2` on disposable PostgreSQL and upgraded again with no detected drift. Compose applied both revisions from scratch. A dry run wrote nothing, import created ten drafts and ten audit entries, and replay changed nothing. Public reads exposed no drafts.
+
+Public practice prompts exclude answers. Mock selection requires an authenticated attempt. Practice grades one turn at a time. Learner workflows beyond the Phase 8G mobile interfaces, mastery, residency and eligibility remain deferred. Payments and advanced learning integrations remain deferred. See the [decision register](DECISIONS.md) and [content model](architecture/CONTENT_MODEL.md).
+
+## Phase 8A foundation record
+
+Implemented the [Flutter foundation](../mobile/README.md), English and French shell, theme controls, reusable components, secure storage abstraction, five destinations and manual development liveness diagnostic. All 13 mobile tests passed separately from the 68 previously recorded backend tests. Flutter analysis and formatting passed. The real Dart client reached the backend over loopback. See [test details](TEST_REPORT.md), [English preview](screenshots/home-en.png) and [French preview](screenshots/home-fr-dark.png).
+
+Android and iOS have not been built or run. The temporary SDK does not establish a permanent workstation setup. No business screens, login workflow, backend changes or publication are included.
+
+## Phase 8H prerequisites
+
+1. Obtain product owner approval for Phase 8H scope and acceptance criteria. Preserve evidence identity, account erasure, timing, atomicity and content safety tests. The [development plan](DEVELOPMENT_PLAN.md) is a planning reference.
+2. Recheck [B4 and B](research/legal/SOURCES.md) before changing the mock specification. Retain previous snapshots. Record unresolved evidence in the [legal gaps register](research/legal/RESEARCH_GAPS.md). Unverified rules cannot determine eligibility.
+3. Before using real content, confirm rights and source currency, provision independent reviewers with MFA and review English and French together under the [authoring guide](CONTENT_AUTHORING_GUIDE.md). For exam delivery, confirm sufficient approved original questions in each separate practice and mock pool.
+
+4. Provision the Android SDK, compatible JDK and an emulator or device. Arrange macOS and Xcode for iOS. Confirm native identifiers, signing, storage behaviour and accessibility.
+5. Review the shell and bilingual wording. Validate [native authentication](MOBILE_AUTHENTICATION.md) against the chosen HTTPS origin and mailbox, including process death, rotation, revocation and offline logout.
+
+## Outstanding release work
+
+- Validate production SMTP and browser verification/reset flows, staff provisioning and recovery, key rotation and editorial access controls. Complete the [security review](SECURITY.md).
+- Verify hosted CI, browser rendering, database role separation, TLS, backup restoration and capacity under load, including pool sizing and editorial contention. Track the TestClient warning during dependency maintenance.
+- Resolve pilot audience and access, accessibility, French UI coverage, privacy, retention, data location, incident ownership and [potential name confusion](research/competitors/MARKET_GAPS.md). Local verification used synthetic clearance metadata and provides no production licensing approval.
+
+## Historical record
+
+The entries below preserve the scope and approvals at each milestone.
 
 ## 2026-12-18
 
@@ -57,3 +100,63 @@ All 28 tests passed locally with one inherited warning. Compose verification use
 Completed bilingual content revision storage, source resolution, learning hierarchy, question selection, general guidance, editorial controls and JSON imports. Existing Canadian legal research remains unchanged. The [development bundle](../backend/content/canada.demo.json) contains ten draft examples and no approved materials. See the [authoring guide](CONTENT_AUTHORING_GUIDE.md), [model](architecture/CONTENT_MODEL.md), [decisions](DECISIONS.md) and [verification](TEST_REPORT.md).
 
 All 46 local tests passed with one inherited warning. No examination attempts, scoring, learner progress, eligibility assessment, monetization or advanced integrations were added. Before Phase 5 obtain owner scope approval, verify exam format and rights, review both languages, provision independent staff and ensure adequate separate question pools. Validate operational limits before public release.
+
+## 2026-12-18 — Phase 5 practice engine
+
+Implemented filtered, randomized English and French sessions with pinned revisions, shuffled options, continuation, automatic completion, authorized feedback and protected history. Signed-in submissions and progress observations commit together. Guest state expires without learner history. Source withdrawal and expiry block feedback, including replay. See [D13](DECISIONS.md), the [practice API](API_DOCUMENTATION.md#phase-5-practice) and [test evidence](TEST_REPORT.md).
+
+The isolated PostgreSQL run used synthetic approvals through existing publication controls. Real inventory, translations and rights remain unverified. Before release, measure selection cost, contention, throttle behaviour and cleanup lag. Phase 6 has not started.
+
+## 2026-12-18 — Phase 6 mock examination engine
+
+Completed the independent [mock examination backend](architecture/EXAMINATION_ENGINE.md). IRCC study and online testing pages verified for specification revision 1. Authenticated learners can create, resume, modify and submit bilingual attempts. An overdue sweep shares the same atomic grading and progress path. The deadline remains binding even during disconnection or worker downtime. Unsafe pins invalidate ungraded attempts. Withdrawal suppresses historical feedback.
+
+The [test report](TEST_REPORT.md) records the isolated PostgreSQL run. There is no approved production inventory. Source rights, editorial and translation review, security assessment, accessible browser flows, performance measurements, worker outage drills and deployment validation remain open. Phase 7 has not started.
+
+## 2026-12-18 — Phase 7 learning analytics
+
+Implemented authenticated progress APIs, exact-revision lesson completion, historical hierarchy mapping, separate practice and mock measures, activity, streaks, trends, observed weak areas, readiness reasons and current missed practice prompts. [D15](DECISIONS.md), [engine](architecture/PROGRESS_ENGINE.md), [evidence contract](architecture/LEARNING_EVIDENCE_CONTRACT.md) and [local test evidence](TEST_REPORT.md) document the decisions.
+
+All 68 tests passed with one existing warning. Production content clearance, bilingual review, security, privacy, performance, accessibility and operational validation remain pending. Review the heuristic thresholds, reporting windows and display language with the product owner. Phase 8 has not started.
+
+## 2026-12-18 — Phase 8A mobile foundation
+
+Implemented [D16](DECISIONS.md) under mobile/. The Flutter project includes Android and iOS hosts and standalone widget renders. Native validation, manual accessibility review and existing production gates remain pending. Phase 8B followed under D17.
+
+## 2026-12-19 — Phase 8B learner authentication
+
+Implemented [D17](DECISIONS.md) and [native authentication](MOBILE_AUTHENTICATION.md) for the bilingual learner client. Welcome, language choice, registration, resend, verification, recovery, reset, protected navigation, secure restoration, shared refresh and logout are implemented. Existing shell destinations require a live session at entry. App identifiers remain provisional.
+
+[Automated checks](TEST_REPORT.md) passed with 22 Flutter tests, 18 targeted backend tests and a local Dart-to-FastAPI authentication smoke. Android and iOS device verification remains outstanding. Phase 8C followed under D18.
+
+## 2026-12-19 — Phase 8C home and learning
+
+Implemented [D18](DECISIONS.md) in the [mobile client](../mobile/README.md). The bilingual dashboard reports current lesson progress, chapter summaries, streaks, recent activity and observed weak areas. Authenticated and guest readers can browse the published hierarchy and read sourced lessons. Only authenticated learners can complete a revision. No backend, database, dependency, release or content changes.
+
+[Automated evidence](TEST_REPORT.md) includes 31 Flutter tests, one preview run and 27 backend regressions. Android SDK and native device validation remain outstanding. Cross-device bookmarks and individual lesson checkmarks need a future server contract. Before Phase 8D, confirm scope, guest rules and question inventory requirements for any proposed practice or mock work. All release gates remain open. Phase 8D followed under D19.
+
+## 2026-12-19 — Phase 8D practice
+
+Implemented [D19](DECISIONS.md) and the [practice flow](../mobile/README.md). Signed-in and guest learners can select scope, difficulty and length, answer multiple-choice and true/false prompts, review server feedback with citations and finish a session. Account history supports continuation. Practice observations update existing progress reports. The mock interface remains deferred.
+
+Six synthetic bilingual practice questions were generated, submitted and approved in disposable testing databases only. Non-testing catalogues reject the reserved inventory. No production content, credentials, new dependency, schema change or deployment was introduced.
+
+[Verification](TEST_REPORT.md) passed with 42 Flutter tests, 41 targeted backend tests and a live localhost Dart transport exercise. Android SDK, native accessibility and physical-device verification remain outstanding. Before Phase 8E obtain scope approval, confirm examination specifications and evidence if applicable, preserve separate approved inventory and complete target-device setup. Production licensing, source verification, bilingual review, security, privacy, operational and release gates remain open. Phase 8E followed under D20.
+
+## 2026-12-19 — Phase 8E mobile mock examinations
+
+Implemented [D20](DECISIONS.md) and the [mobile exam flow](../mobile/README.md#timed-mock-exams). The interface covers bilingual instructions and language selection, creation, timed navigation, flagged review, versioned answer changes, submission confirmation, expiry, history, recovery, results and permitted explanations. The backend provides the owner-only overview and checks optional submission preconditions. No new assessment rules, schema, dependencies or full progress dashboard.
+
+[Verification](TEST_REPORT.md) passed with 54 Flutter tests, 31 targeted backend tests and a live loopback Dart transport exercise. Isolated test content went through separate editorial identities. No production content was approved. Native device testing, background and process-death behaviour on real hardware, independent licensing and bilingual review, production worker monitoring, privacy, capacity and release gates remain open. Obtain Phase 8F scope and acceptance criteria before further feature work. Phase 8F followed under D21.
+
+## 2026-12-19 — Phase 8F mobile learning analytics
+
+Verified the Phase 8E handoff and retained its lifecycle and evidence regressions. Signed-in learners can review current lesson completion, chapters, topics, concepts, practice and mock outcomes, readiness reasons, weak areas, streaks, active days and weekly trends. EN/FR screens support UTC filtering, current-area practice setup and ungraded missed practice recall. Reports refresh after confirmed activity and are scoped to the signed-in session.
+
+[Verification](TEST_REPORT.md) passed with 62 Flutter tests, 15 targeted backend tests and one live local repository exercise. Native builds, device accessibility, independent bilingual and content review, operational capacity, privacy and production release remain open. Before Phase 8G confirm scope and acceptance criteria, prepare device tooling, validate large report windows and retain all existing release gates. Phase 8G followed under D22.
+
+## 2026-12-19 — Phase 8G profile, settings and citizenship guidance
+
+Verified the Phase 8F handoff. Delivered bilingual account editing, a learning summary, persistent device display settings, active session controls, recovery and confirmed account deletion. Public roadmap and detail screens use the existing publication-filtered guidance and reference contracts. Added temporary checklists, confirmed external links, help, independence and educational notices, and visibly draft privacy and terms information. No backend, dependency, production content or publication changes.
+
+[Verification](TEST_REPORT.md) recorded 77 Flutter tests and a separate live disposable-account exercise. The mock and progress regression suites remain included. Phase 8H requires owner scope and acceptance criteria. Prepare Android and iOS build environments, exercise real storage and external navigation, verify deletion and email operations, and arrange independent bilingual, editorial, support, accessibility, privacy and legal review. Existing security, capacity, evidence and release gates remain open. No Phase 8H implementation started.

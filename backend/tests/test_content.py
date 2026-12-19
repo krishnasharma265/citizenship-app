@@ -85,6 +85,8 @@ def test_module_edges() -> None:
     for owner in (
         "legal_content",
         "questions",
+        "progress",
+        "examinations",
         "learning",
         "citizenship_guidance",
         "administration",
@@ -98,7 +100,14 @@ def test_module_edges() -> None:
                 else:
                     continue
                 for name in names:
-                    if path.name == "public.py":
+                    if path.name == "public.py" or (
+                        (owner, path.name)
+                        in {
+                            ("examinations", "service.py"),
+                            ("progress", "analytics.py"),
+                            ("learning", "completion.py"),
+                        }
+                    ):
                         assert not name.startswith(
                             ("fastapi", "sqlalchemy", "citizenpath.infrastructure")
                         )
@@ -106,7 +115,13 @@ def test_module_edges() -> None:
                         target = name.split(".")[2]
                         if target != owner:
                             assert name.endswith(".public")
-                            assert owner == "administration" or target == "legal_content"
+                            assert (
+                                owner == "administration"
+                                or target == "legal_content"
+                                or (owner, target) == ("questions", "progress")
+                                or (owner, target) == ("learning", "progress")
+                                or (owner == "examinations" and target in {"questions", "progress"})
+                            )
 
 
 @pytest.fixture

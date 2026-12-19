@@ -9,9 +9,11 @@ from citizenpath.infrastructure.database import Base
 from citizenpath.modules.administration import models as publication_models  # noqa: F401
 from citizenpath.modules.authentication import models as auth_models  # noqa: F401
 from citizenpath.modules.citizenship_guidance import models as guide_models  # noqa: F401
+from citizenpath.modules.examinations import models as examination_models  # noqa: F401
 from citizenpath.modules.learning import models as learning_models  # noqa: F401
 from citizenpath.modules.legal_content import models as legal_models  # noqa: F401
 from citizenpath.modules.notifications import models as notification_models  # noqa: F401
+from citizenpath.modules.progress import models as progress_models  # noqa: F401
 from citizenpath.modules.questions import models as question_models  # noqa: F401
 from citizenpath.modules.users import persistence as user_models  # noqa: F401
 from citizenpath.settings import DatabaseSettings

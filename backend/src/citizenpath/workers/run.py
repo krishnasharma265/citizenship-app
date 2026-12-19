@@ -4,7 +4,7 @@ import signal
 from functools import partial
 from pathlib import Path
 
-from citizenpath.bootstrap import bind
+from citizenpath.bootstrap import bind, finalize_due
 from citizenpath.infrastructure.database import create_engine, create_sessions
 from citizenpath.infrastructure.unit_of_work import UnitOfWork, unit_of_work
 from citizenpath.integrations.email import SMTP, DevelopmentEmail, MemoryEmail
@@ -12,6 +12,7 @@ from citizenpath.modules.authentication.crypto import Crypto
 from citizenpath.modules.authentication.persistence import prune
 from citizenpath.modules.notifications.outbox import Dispatcher, Outbox
 from citizenpath.modules.notifications.public import EmailProvider
+from citizenpath.modules.questions.practice import prune_guests
 from citizenpath.modules.users.persistence import Users
 from citizenpath.settings import Settings
 
@@ -61,6 +62,7 @@ async def run() -> None:
                 if loop.time() >= next_prune:
                     async with work() as tx:
                         await prune(tx.session)
+                        await prune_guests(tx.session)
                         await tx.commit()
                     await dispatcher.purge_expired()
                     next_prune = loop.time() + 300
@@ -69,7 +71,9 @@ async def run() -> None:
                 job = await dispatcher.claim()
                 if job:
                     await dispatcher.deliver(*job)
-                if job or erased:
+                async with work() as tx:
+                    finalized = await finalize_due(tx)
+                if job or erased or finalized:
                     continue
             except Exception:
                 logging.error('{"event":"worker_cycle_failed"}')
