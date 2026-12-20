@@ -251,3 +251,7 @@ Paths below are relative to /api/v1/admin. Use the existing bearer session, Orig
 Event filters match exactly. Resources include account or import UUID, key:revision, analytics and audit. Dates span 1–90 UTC dates from 2000 through today. Exports return JSON with csv, rows and more. The existing editorial audit route remains available.
 
 POST requires sign-in within ten minutes. Reason codes are security_incident, policy_violation, access_review, account_recovery, staff_reassignment and compliance_review. Reload after 412 stale_version. Missing or mismatched sessions return 404, protected targets 403 and malformed commands 422. See [account rules](architecture/ADMIN_USER_MANAGEMENT.md) and [report definitions](architecture/ADMIN_ANALYTICS.md).
+
+## Phase 9H compatibility
+
+No endpoint, permission or response shape changed. GET /api/v1/admin/questions joins the unique set of transitively unavailable revisions for eligibility and facets. It retains exact revision pins and separate pool selection. Learner references to draft and rejected revisions return 404. Retrying a completed lesson leaves one learner observation and one increment in administrative lesson counts. See [integration evidence](testing/ADMIN_INTEGRATION_REPORT.md).

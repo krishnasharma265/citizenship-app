@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.sql.selectable import CTE
 
 from citizenpath.content import Document, Kind, Locale, Ref
 from citizenpath.infrastructure.content import Snapshots
@@ -41,7 +42,7 @@ def expired(row: Release, today: date) -> bool:
 TEST_PREFIX = "synthetic8d-"
 
 
-def visible(today: date, *, testing: bool = False) -> ColumnElement[bool]:
+def _invalid_releases(today: date, testing: bool) -> CTE:
     # Only current published releases may satisfy pins. UNION deduplicates ancestors.
     invalid = (
         select(Release.id.label("id"))
@@ -56,7 +57,11 @@ def visible(today: date, *, testing: bool = False) -> ColumnElement[bool]:
         )
         .cte("invalid", recursive=True)
     )
-    invalid = invalid.union(select(Link.owner).join(invalid, Link.target == invalid.c.id))
+    return invalid.union(select(Link.owner).join(invalid, Link.target == invalid.c.id))
+
+
+def visible(today: date, *, testing: bool = False) -> ColumnElement[bool]:
+    invalid = _invalid_releases(today, testing)
     return ~Release.id.in_(select(invalid.c.id))
 
 
@@ -721,6 +726,9 @@ class Catalog:
         self.require_editorial(actor)
         model = self.owners["question"].model
         doc = model.document
+        # Join the unique invalid IDs once. A projected NOT IN can rescan the
+        # recursive result for every facet and every question after large imports.
+        invalid = _invalid_releases(today_utc(), self.testing)
         # Follow exact revision links. Never join against a newer parent by key.
         query = (
             select(
@@ -728,9 +736,10 @@ class Catalog:
                 Release.state.label("state"),
                 doc["difficulty"].astext.label("difficulty"),
                 doc["format"].astext.label("format"),
-                visible(today_utc(), testing=self.testing).label("eligible"),
+                invalid.c.id.is_(None).label("eligible"),
             )
             .select_from(Release)
+            .outerjoin(invalid, invalid.c.id == Release.id)
             .join(Identity, Identity.key == Release.key)
             .join(model, model.release_id == Release.id)
             .where(Identity.pool == pool)

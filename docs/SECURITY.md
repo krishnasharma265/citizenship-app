@@ -136,3 +136,7 @@ Actor-bound confirmation includes file digest, version, format, selection and po
 Administrator grants are limited to account management and aggregate reporting in addition to ordinary self-service. Audit access remains separate. Enforce current role and session, staff MFA, signed browser context and exact Origin. Refresh does not renew the ten-minute sensitive operation window. Require coded reasons and transactional audit writes. No personal directory exports, email search, learner history views or impersonation.
 
 See [protected accounts](architecture/ADMIN_USER_MANAGEMENT.md), [cohort limits](architecture/ADMIN_ANALYTICS.md) and [retention and download controls](architecture/AUDIT_LOG_POLICY.md). Review database privileges, export handling, retention and residual small-group inference before release.
+
+## Phase 9H assurance
+
+See the [control assessment](testing/SECURITY_ASSESSMENT.md), [dependency review](testing/DEPENDENCY_AUDIT_REPORT.md) and [open release gates](testing/PRODUCTION_READINESS_CHECKLIST.md). Test-only publication remains confined to disposable databases. Approval for administrative development grants no production privileges.

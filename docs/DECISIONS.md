@@ -166,3 +166,7 @@ Use the existing 500-record document ceiling and a 2 MiB per-request cap. Keep b
 ## D30 — 2026-12-20 · Phase 9G
 
 Separate administrators from auditors and publishers. Restrict reassignment to enrolled non-administrator staff. Protect every administrator target and serialize last-administrator closure checks. Require a ten-minute login window and purpose codes. Keep immutable event records in PostgreSQL. Use bounded UTC reports with a five-learner disclosure threshold and direct SQL based on [measurements](testing/ANALYTICS_PERFORMANCE_REPORT.md). These development defaults require privacy and operational review before release.
+
+## D31 — 2026-12-20 · Phase 9H
+
+Reuse the existing recursive exclusion set with a left join for staff question facets. Its UNION yields unique non-null IDs so absence indicates eligibility. Keep all exact pins, pool boundaries and learner queries. [Bounded measurements](testing/ADMIN_PERFORMANCE_REPORT.md) support this change without caching, schema changes or global database tuning. Keep heartbeat reporting deferred. Phase 10 requires separate approval.

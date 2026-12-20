@@ -392,3 +392,28 @@ def test_erased_account(
         "admin/events", headers=staff["auditor"], params=dict(start=today, end=today, resource=uid)
     ).json()["items"]
     assert len(events) == 1 and events[0]["outcome"] == "revoked"
+
+
+def test_live_lesson_counts(
+    client: TestClient, config: Settings, staff: Roles, admin: dict[str, str]
+) -> None:
+    from test_content import seed_sessions
+    from test_mobile_inventory import publish
+
+    items = publish(client, config, staff, study=True)["items"]
+    lesson = next(item for item in items if item["kind"] == "lesson")
+    revision = client.get("lessons/" + lesson["key"]).json()["revision_id"]
+
+    def count() -> int:
+        value = client.get("admin/analytics", headers=admin).json()["metrics"]["lesson_completions"]
+        assert isinstance(value, int)
+        return value
+
+    learners = [seed_sessions(client, config, ("learner",))["learner"] for _ in range(6)]
+    path = "me/completions/" + revision
+    for h in learners[:5]:
+        assert client.put(path, headers=h).status_code == 204
+    baseline = count()
+    for _ in range(2):
+        assert client.put(path, headers=learners[-1]).status_code == 204
+    assert count() == baseline + 1

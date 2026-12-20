@@ -15,7 +15,7 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CITIZENPATH_JWT_KEY", "X" * 48)
     monkeypatch.setenv("CITIZENPATH_ENVELOPE_KEY", Fernet.generate_key().decode())
     monkeypatch.setenv("CITIZENPATH_DATABASE_URL", "postgresql+asyncpg://test:test@localhost/test")
-    for key in ("ENVIRONMENT", "LOG_LEVEL", "TRUSTED_HOSTS"):
+    for key in ("ENVIRONMENT", "LOG_LEVEL", "TRUSTED_HOSTS", "MAIL_MODE", "PUBLIC_ORIGIN"):
         monkeypatch.delenv("CITIZENPATH_" + key, raising=False)
 
 

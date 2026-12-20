@@ -158,6 +158,14 @@ def sample() -> dict[str, Any]:
 
 @pytest.fixture
 def staff(client: TestClient, config: Settings) -> dict[str, dict[str, str]]:
+    return seed_sessions(client, config)
+
+
+def seed_sessions(
+    client: TestClient,
+    config: Settings,
+    roles: tuple[str, ...] = ("learner", "editor", "reviewer", "auditor"),
+) -> dict[str, dict[str, str]]:
     assert isinstance(client.app, FastAPI)
     work = client.app.state.unit_of_work
 
@@ -165,7 +173,7 @@ def staff(client: TestClient, config: Settings) -> dict[str, dict[str, str]]:
         headers = {}
         now = datetime.now(UTC)
         async with work() as tx:
-            for role in ("learner", "editor", "reviewer", "auditor"):
+            for role in roles:
                 uid, sid = uuid4(), uuid4()
                 tx.session.add(Account(id=uid, locale="en", status="active"))
                 await tx.session.flush()

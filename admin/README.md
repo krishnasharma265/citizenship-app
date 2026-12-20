@@ -119,3 +119,7 @@ See the [schema reference](../docs/architecture/IMPORT_SCHEMA_REFERENCE.md), [tr
 Use a disposable database at migration ca907ac017ab. Sign in with the MFA administrator fixture for **Users** and **Analytics**. Find an account by UUID prefix, inspect its lifecycle and sessions, choose a documented reason and confirm. Review the target again after a version conflict. Choose a UTC window for aggregate reporting or expand the daily totals below the chart.
 
 Use an independent auditor at **Audit**. Filter by UTC dates, actor, action, resource, outcome or request UUID. Expand an event for details. Changes and CSV downloads require sign-in within ten minutes. Sign out and back in if prompted. Safeguard downloaded files and remove test copies after use. See [access rules](../docs/architecture/ADMIN_USER_MANAGEMENT.md) and [audit policy](../docs/architecture/AUDIT_LOG_POLICY.md).
+
+## Phase 9H verification
+
+Use all twelve private browser fixtures, including logs.json. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and the Chrome procedure above. The narrow navigation test checks keyboard focus on open and after Escape, then switches both themes. Firefox received a separate smoke check. WebKit coverage remains open. See [integration results](../docs/testing/ADMIN_INTEGRATION_REPORT.md) and the [release checklist](../docs/testing/PRODUCTION_READINESS_CHECKLIST.md).

@@ -56,9 +56,16 @@ test("narrow reviewer navigation and keyboard dismissal", async ({ page }) => {
     ),
   ).toBe(true);
   await page.getByLabel("Open navigation").click();
+  await expect(page.getByLabel("Close navigation")).toBeFocused();
   await expect(page.getByRole("link", { name: /Review/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation")).toBeHidden();
+  await expect(page.getByLabel("Open navigation")).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByLabel("Dark theme").click();
+  await expect(page.locator(".shell")).toHaveClass(/dark/);
+  await page.getByLabel("Light theme").click();
+  await expect(page.locator(".shell")).not.toHaveClass(/dark/);
 });
 test("restore failure stays closed and supports retry", async ({ page }) => {
   await page.route("**/auth/context", (route) => route.abort());

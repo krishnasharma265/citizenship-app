@@ -362,3 +362,9 @@ Backend cases checked role denial, history filters, pagination, exact revision l
 - Covered role and session boundaries, protected administrator, stale versions, rollback on event failure, audit immutability and filters, purpose-bound downloads, CSV escaping, erasure worker compatibility, D7 retention, empty windows, UTC boundaries and practice withdrawal independent of mock inventory. Existing authentication, import and editorial regressions passed.
 - Admin typecheck, lint, 18 Vitest tests and production build passed. Playwright ran 11 tests in headless Chrome against the local API and disposable identities in 42.2 seconds. Verified MFA, account suspension and reactivation, reporting window, correlation filtering and both downloads. First run timed out on the Role locator. Using the accessible combobox name corrected the test.
 - Fixed a PostgreSQL registration grouping error during focused testing. [Isolated analytics benchmark](testing/ANALYTICS_PERFORMANCE_REPORT.md) passed separately. No active database, production data or physical devices were used.
+
+## Phase 9H · 2026-12-20
+
+Fresh PostgreSQL tests passed 96/96 with one Starlette deprecation warning. Four targeted review and inventory tests passed again after adding hidden reference assertions. The three explicit benchmarks passed. Admin passed 18 unit and 11 Chrome tests, lint, typecheck and production build. Firefox passed a limited smoke test. Flutter analysis passed, with 77 regression tests and one separate live API test passing on the host. No WebKit or physical-device result.
+
+See [commands, failed attempts and coverage](testing/ADMIN_INTEGRATION_REPORT.md), [database rehearsal](testing/DATABASE_MIGRATION_REPORT.md), [performance](testing/ADMIN_PERFORMANCE_REPORT.md), [security](testing/SECURITY_ASSESSMENT.md), [dependencies](testing/DEPENDENCY_AUDIT_REPORT.md) and [release gates](testing/PRODUCTION_READINESS_CHECKLIST.md).

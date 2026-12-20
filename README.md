@@ -163,3 +163,7 @@ See [integration evidence](docs/testing/INTEGRATION_TEST_REPORT.md), [device sta
 ## Phase 9A staff administration
 
 The [admin workspace](admin/README.md) uses the existing FastAPI session and permission system. Run it on localhost:5173 with an isolated development API on port 8001. Follow [private provisioning](docs/architecture/ADMIN_AUTHORIZATION.md) for local staff credentials. The [architecture](docs/architecture/ADMIN_ARCHITECTURE.md), [design system](docs/architecture/ADMIN_DESIGN_SYSTEM.md) and [test report](docs/TEST_REPORT.md) describe current scope. Phase 9B enables [learning content management](admin/README.md#learning-content). Full reviewer and audit dashboards remain planned. No public deployment or production provisioning is included.
+
+## Administration stabilization · Phase 9H
+
+See the [isolated integration results](docs/testing/ADMIN_INTEGRATION_REPORT.md), [admin setup](admin/README.md) and [production checklist](docs/testing/PRODUCTION_READINESS_CHECKLIST.md). Setup commands here are for isolated development. Any active migration requires separate authorization and the [backup and restore procedure](docs/testing/DATABASE_MIGRATION_REPORT.md).

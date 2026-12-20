@@ -165,3 +165,7 @@ Each row stores the actor, timestamp, correlation UUID, SHA-256 digest, format, 
 Extend auth_credential_role_check for administrator. New users_account rows receive UTC registered_at via the application. Legacy rows remain null. Add timestamp indexes for registrations, observations, practice and exam starts, publication audit, import receipts and administration events.
 
 administration_event uses UUID id, actor and request_id, timestamp at, action, resource, previous, reason and outcome. Detached identifiers preserve evidence through account deletion. The publication_frozen trigger rejects row updates and deletes. See [retention controls](architecture/AUDIT_LOG_POLICY.md). Downgrade refuses destructive removal. Active migration requires separate authorization, verified backup, restore rehearsal and index lock planning.
+
+## Phase 9H rehearsal
+
+Head remains ca907ac017ab. Empty upgrades, historical schemas, transaction failure recovery and two isolated restores are documented in the [migration report and active migration procedure](testing/DATABASE_MIGRATION_REPORT.md). A read-query correction reuses the recursive unavailable revision set. No new table, index, data rewrite or active migration.

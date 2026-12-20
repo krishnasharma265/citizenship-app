@@ -71,6 +71,9 @@ def test_review(
     newer = create(2)
     assert act("publish", 4).json()["code"] == "obsolete_revision"
     assert act("reject", 4).status_code == 200
+    reference = "references/" + source["key"]
+    for revision in (1, 2):  # Rejected and draft revisions must both stay hidden.
+        assert client.get(reference, params={"revision": revision}).status_code == 404
     rid = newer
     assert detail()["previous"]["revision"] == 1
     assert act("submit", 1, "editor").status_code == 200
