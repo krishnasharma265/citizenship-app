@@ -1,6 +1,6 @@
 # CitizenPath project progress
 
-**2026-12-19 · Canada only · Backend Phases 1–7 and Phase 8G mobile profile, settings and guidance implemented.** Native device validation remains open. Phase 8H and public release are pending approval. The development bundle contains ten drafts and zero approved items.
+**2026-12-20 · Canada only · Phase 9G staff operations, analytics and audit implemented.** Phase 8H.2 Android physical-device testing and iOS verification remain open.
 
 ## Completed implementation and recorded results
 
@@ -28,7 +28,7 @@ Android and iOS have not been built or run. The temporary SDK does not establish
 
 ## Phase 8H prerequisites
 
-1. Obtain product owner approval for Phase 8H scope and acceptance criteria. Preserve evidence identity, account erasure, timing, atomicity and content safety tests. The [development plan](DEVELOPMENT_PLAN.md) is a planning reference.
+1. Phase 8H stabilization authorized under D23. Preserve evidence identity, account erasure, timing, atomicity and content safety tests. The [development plan](DEVELOPMENT_PLAN.md) is a planning reference.
 2. Recheck [B4 and B](research/legal/SOURCES.md) before changing the mock specification. Retain previous snapshots. Record unresolved evidence in the [legal gaps register](research/legal/RESEARCH_GAPS.md). Unverified rules cannot determine eligibility.
 3. Before using real content, confirm rights and source currency, provision independent reviewers with MFA and review English and French together under the [authoring guide](CONTENT_AUTHORING_GUIDE.md). For exam delivery, confirm sufficient approved original questions in each separate practice and mock pool.
 
@@ -159,4 +159,44 @@ Verified the Phase 8E handoff and retained its lifecycle and evidence regression
 
 Verified the Phase 8F handoff. Delivered bilingual account editing, a learning summary, persistent device display settings, active session controls, recovery and confirmed account deletion. Public roadmap and detail screens use the existing publication-filtered guidance and reference contracts. Added temporary checklists, confirmed external links, help, independence and educational notices, and visibly draft privacy and terms information. No backend, dependency, production content or publication changes.
 
-[Verification](TEST_REPORT.md) recorded 77 Flutter tests and a separate live disposable-account exercise. The mock and progress regression suites remain included. Phase 8H requires owner scope and acceptance criteria. Prepare Android and iOS build environments, exercise real storage and external navigation, verify deletion and email operations, and arrange independent bilingual, editorial, support, accessibility, privacy and legal review. Existing security, capacity, evidence and release gates remain open. No Phase 8H implementation started.
+[Verification](TEST_REPORT.md) recorded 77 Flutter tests and a separate live disposable-account exercise. The mock and progress regression suites remain included. D23 subsequently authorized Phase 8H stabilization. Prepare Android and iOS build environments, exercise real storage and external navigation, verify deletion and email operations, and arrange independent bilingual, editorial, support, accessibility, privacy and legal review. Existing security, capacity, evidence and release gates remain open.
+
+## 2026-12-20 — Phase 8H stabilization
+
+Added a bilingual editorial and learner-history regression. All 72 backend tests passed. Verified live probes, database outage and recovery. The installed-tools constraint blocked Flutter, Android and iOS execution. See [remaining acceptance work](testing/RELEASE_READINESS.md). No Phase 9 work started.
+
+## 2026-12-20 — Phase 8H.1 toolchain recovery
+
+Restored the exact Flutter and Dart versions, configured persistent user-local SDK paths, resolved locked dependencies and generated a verified debug APK. Analysis passed and all 77 Flutter tests passed. The isolated PostgreSQL cluster, loopback API and worker were running at handoff. The [device report](testing/DEVICE_TEST_REPORT.md#physical-android-handoff) covers USB reverse, startup and shutdown. No Android device was connected. The earlier missing-toolchain blocker is resolved for Android builds. Native acceptance, all production gates and Phase 9 authorization remain open.
+
+## 2026-12-20 — Phase 9A administration foundation
+
+Implemented [D24](DECISIONS.md). The [staff client](../admin/README.md) provides MFA login, cookie restoration, role-aware routing, an overview and a personal sessions table. Added one staff-context endpoint and isolated development provisioning. [Verification](TEST_REPORT.md) passed 73 backend cases, four frontend unit cases and five real Chrome integration cases. No schema or mobile changes in this phase. No public deployment.
+
+Phase 9B subsequently authorized learning management under D25. Keep the physical Android and iOS checks, independent publication controls, content rights, licensing, privacy, legal, accessibility and operational release gates open.
+
+## 2026-12-20 — Phase 9B learning management
+
+Delivered [bilingual authoring](../admin/README.md#learning-content) for chapters, topics, concepts and lessons, immutable revision history, review submission, reviewer withdrawal and correlated audit records. Apply migration d89ad423c712 before starting updated backend instances. No mobile changes or public deployment. Phase 8H.2 physical Android testing and iOS verification remain outstanding. All legal, editorial, evidence and security gates remain in force.
+
+## 2026-12-20 — Phase 9C question and examination management
+
+Implemented [question inventories and exam proposals](architecture/ADMIN_QUESTION_MANAGEMENT.md). Verified the Phase 9B learning workflow in Chrome and rehearsed both migrations on disposable PostgreSQL. The active mobile database remains at 9ec0039a5560 pending backup and approval. Revision 1 remains active. Phase 9D requires separate approval and reviewer workflow criteria. All existing publication, licensing, legal, privacy, security, device and operational gates remain open.
+
+## 2026-12-20 — Phase 9D editorial review
+
+Implemented [review and publication](architecture/EDITORIAL_WORKFLOW.md) with bilingual comparison, evidence inspection, comments, corrections, independent approval, separate publication, supersession and reasoned withdrawal. Tested migration ae9d20fe2310 on isolated PostgreSQL. The active database remains untouched. No production material approved or deployed. Phase 9E requires separate scope and approval. All outstanding product release gates remain.
+
+## 2026-12-20 — Phase 9E legal content and official sources
+
+Implemented [Canadian source, requirement and guidance administration](architecture/LEGAL_CONTENT_MANAGEMENT.md), licensing and verification references, deadlines, exact revision histories and dependency impact. Existing review, withdrawal and learner validity policies remain. No database migration or research import. No active database changes or production approval. All legal, privacy, licensing, security, device and operational release gates remain open. Phase 9F awaits explicit scope and authorization.
+
+## 2026-12-20 — Phase 9F bulk content import and validation
+
+Delivered [draft-only imports](architecture/BULK_IMPORT_ARCHITECTURE.md), [versioned examples](architecture/IMPORT_SCHEMA_REFERENCE.md), preview and confirmation, duplicate policies, scoped receipts and [isolated performance measurements](testing/IMPORT_PERFORMANCE_REPORT.md). Migration b9f14ec31501 was applied only to disposable databases. Existing legal, editorial, licensing, privacy, security, operational and device gates remain open. No production deployment or Phase 9G work.
+
+## Phase 9G · 2026-12-20
+
+Verified the Phase 9F migration baseline and reran import regressions. Added Users, Analytics, operational summaries and Audit with bounded CSV downloads. See [tests](TEST_REPORT.md) and [account controls](architecture/ADMIN_USER_MANAGEMENT.md). Only disposable databases migrated. Legacy registration dates and worker heartbeat remain unavailable.
+
+Phase 9H requires an explicit scope and approval. Carry forward active migration approval, backup and restore rehearsal, production access and retention review, device verification, security, privacy, licensing, legal, editorial, examination and deployment gates. No specification activation, publication approval or deployment.

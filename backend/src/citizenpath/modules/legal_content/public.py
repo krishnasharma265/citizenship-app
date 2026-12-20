@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 from pydantic import AfterValidator
 
-from citizenpath.content import Cited, Document, Locale, Ref, Text, Translation
+from citizenpath.content import Cited, Document, Locale, Ref, Text, Translation, Value
 
 
 def official(value: str) -> str:
@@ -13,7 +13,7 @@ def official(value: str) -> str:
         or url.netloc
         not in {"www.canada.ca", "laws-lois.justice.gc.ca", "ircc.canada.ca", "www.ircc.canada.ca"}
         or "\\" in value
-        or any(c.isspace() for c in value)
+        or any(ord(c) < 32 or ord(c) == 127 or c.isspace() for c in value)
     ):
         raise ValueError("Use an approved Canadian government HTTPS URL")
     return value
@@ -22,7 +22,18 @@ def official(value: str) -> str:
 OfficialURL = Annotated[Text, AfterValidator(official)]
 
 
+Classification = Literal["legislation", "proposed", "historical", "administrative"]
+
+
+class LegalEvidence(Value):
+    verification_record: Text | None = None
+    attribution: Text | None = None
+    restrictions: Text | None = None
+
+
 class Source(Document):
+    classification: Classification | None = None
+    evidence: LegalEvidence | None = None
     kind: Literal["source"]
     url: OfficialURL
     authority: Translation
@@ -47,6 +58,7 @@ class Source(Document):
 
 
 class Rule(Cited):
+    evidence: LegalEvidence | None = None
     kind: Literal["rule"]
     legal_reference: Text
     statement: Translation

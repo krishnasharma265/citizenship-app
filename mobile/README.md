@@ -145,3 +145,17 @@ Account deletion requires the current password, an OTP when applicable, explicit
 Find the Canadian citizenship journey on Welcome, in Study or in Profile. The ordered roadmap uses published guidance and pinned references. An empty list is expected without approved material. Check marks exist only in the current reader. Opening an official URL requires confirmation and revalidation. The app neither evaluates eligibility nor collects documents.
 
 The existing Flutter platform channel mechanism connects the app to Android SharedPreferences and iOS UserDefaults and opens allowlisted HTTPS links externally. No package changes. Refresh credentials stay in the existing secure store. Verify both bridges, storage isolation, accessibility and browser behaviour on target devices before release.
+
+## Phase 8H Android setup
+
+On a prepared workstation unpack Flutter 3.50.3 from the [SDK archive](https://docs.flutter.dev/install/archive) into a stable user directory. Add its bin directory to the shell PATH and verify bundled Dart 3.14.3. Install Android Studio with its JDK and use SDK Manager to install command-line tools, platform-tools, the project SDK platform, build tools and emulator with a system image. Set JAVA_HOME to the compatible JDK and ANDROID_HOME to the SDK for this shell. Add their bin, platform-tools and emulator directories to PATH. Replace stale SDK paths in ignored android/local.properties. Review licenses with flutter doctor --android-licenses and run flutter doctor -v.
+
+Start an AVD in Device Manager or authorize USB debugging on one test device. From mobile/ run the [device report commands](../docs/testing/DEVICE_TEST_REPORT.md) with flutter gen-l10n after pub get. With the isolated server on localhost and one authorized Android target, run the following.
+
+```sh
+adb reverse tcp:8000 tcp:8000
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -n ca.citizenpath.citizenpath/.MainActivity
+```
+
+Check Profile connectivity and authenticated calls separately. The origin must match the backend public origin. Keep secrets out of build defines. The APK path above is expected only after a successful build. Test-only synthetic records require the isolated testing backend, never a relaxed publication filter.

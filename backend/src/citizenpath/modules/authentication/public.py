@@ -28,6 +28,7 @@ class Actor:
             "editor": {"content:write"},
             "reviewer": {"content:approve"},
             "auditor": {"audit:read"},
+            "administrator": {"accounts:manage", "analytics:read"},
         }.get(self.role, set())
 
 

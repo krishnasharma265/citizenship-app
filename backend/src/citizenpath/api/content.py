@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from citizenpath.api.errors import failure
 from citizenpath.content import Document, Key, Kind, Locale, Ref
 from citizenpath.infrastructure.unit_of_work import UnitOfWork
+from citizenpath.modules.administration import imports
 from citizenpath.modules.administration.persistence import Catalog, expired
 from citizenpath.modules.administration.public import Bundle, Decision, Problem
 from citizenpath.modules.authentication.public import Actor
@@ -71,13 +72,200 @@ def localize(doc: Document, locale: Locale) -> dict[str, object]:
 def router(scope: Callable[..., Any], require: Callable[..., Any]) -> APIRouter:
     routes = APIRouter()
 
+    @routes.get("/admin/me")
+    async def staff_context(
+        actor: Annotated[
+            Actor,
+            Depends(
+                require("self:read", frozenset({"editor", "reviewer", "auditor", "administrator"}))
+            ),
+        ],
+    ) -> dict[str, object]:
+        capabilities = (
+            "content:write",
+            "content:approve",
+            "audit:read",
+            "accounts:manage",
+            "analytics:read",
+            "sessions:manage",
+        )
+        return {
+            "user_id": actor.profile.id,
+            "session_id": actor.session_id,
+            "role": actor.role,
+            "permissions": [name for name in capabilities if actor.permits(name)],
+        }
+
+    @routes.get("/admin/legal")
+    async def legal_index(
+        kind: Literal["source", "rule", "guide"],
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        state: Literal[
+            "draft", "in_review", "approved", "published", "rejected", "withdrawn", "superseded"
+        ]
+        | None = None,
+        status: Literal[
+            "due", "verified", "unverified", "expired", "withdrawn", "superseded", "affected"
+        ]
+        | None = None,
+        classification: Key | None = None,
+        key: Key | None = None,
+        search: Annotated[str, Query(max_length=120, pattern=r"^[^\x00]*$")] = "",
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.legal_index(
+            actor, kind, search.strip(), state, key, classification, status, offset, limit
+        )
+
+    @routes.get("/admin/legal/{identity}/impact")
+    async def impact(
+        identity: UUID,
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        affected: bool = False,
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.impact(actor, identity, affected, offset, limit)
+
+    @routes.get("/admin/reviews")
+    async def queue(
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        kind: Kind | None = None,
+        language: Locale | None = None,
+        state: Literal[
+            "draft", "in_review", "approved", "published", "rejected", "withdrawn", "superseded"
+        ]
+        | None = None,
+        search: Annotated[str, Query(max_length=120, pattern=r"^[^\x00]*$")] = "",
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.queue(actor, kind, state, language, search.strip(), offset, limit)
+
+    @routes.get("/admin/reviews/{identity}")
+    async def dossier(
+        identity: UUID,
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+    ) -> dict[str, object]:
+        return await s.catalog.dossier(actor, identity)
+
+    @routes.get("/admin/questions")
+    async def questions(
+        pool: Literal["practice", "mock"],
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        search: Annotated[str, Query(max_length=120, pattern=r"^[^\x00]*$")] = "",
+        state: Literal[
+            "draft", "in_review", "approved", "published", "superseded", "rejected", "withdrawn"
+        ]
+        | None = None,
+        key: Key | None = None,
+        difficulty: Literal["introductory", "intermediate", "advanced"] | None = None,
+        format: Literal["multiple_choice", "true_false"] | None = None,
+        chapter: Key | None = None,
+        topic: Key | None = None,
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.questions(
+            actor,
+            pool,
+            search.strip(),
+            key,
+            state,
+            difficulty,
+            format,
+            chapter,
+            topic,
+            offset,
+            limit,
+        )
+
+    @routes.get("/admin/specifications")
+    async def specifications(
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.specifications(actor, offset, limit)
+
+    @routes.get("/admin/learning")
+    async def learning_index(
+        kind: Literal["chapter", "topic", "concept", "lesson", "source"],
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
+        search: Annotated[str, Query(max_length=120, pattern=r"^[^\x00]*$")] = "",
+        state: Literal[
+            "draft", "in_review", "approved", "published", "superseded", "rejected", "withdrawn"
+        ]
+        | None = None,
+        key: Key | None = None,
+        revision: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    ) -> dict[str, object]:
+        return await s.catalog.learning_index(
+            actor, kind, search.strip(), state, key, revision, offset, limit
+        )
+
+    @routes.get("/admin/imports")
+    async def imports_history(
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("content:write"))],
+        offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+    ) -> dict[str, object]:
+        return await imports.history(s.catalog, actor, offset)
+
+    @routes.post("/admin/imports/{operation}")
+    async def bulk(
+        request: Request,
+        operation: Literal["preview", "execute"],
+        file_format: imports.Format,
+        content_type: imports.Selection,
+        policy: imports.Policy,
+        s: Annotated[EditorialScope, Depends(scope)],
+        actor: Annotated[Actor, Depends(require("content:write"))],
+        confirmation: UUID | None = None,
+    ) -> dict[str, object]:
+        if (operation == "execute") != (confirmation is not None):
+            raise Problem("confirmation_required", status=422)
+        expected = "application/json" if file_format == "json" else "text/csv"
+        if (
+            request.headers.get("content-type", "").split(";")[0].strip().lower() != expected
+            or request.headers.get("content-encoding", "identity") != "identity"
+        ):
+            raise Problem("invalid_file_type", status=415)
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > imports.MAX_BYTES:
+                raise Problem("file_too_large", status=413)
+            data.extend(chunk)
+        s.catalog.request_id = UUID(request.state.request_id)
+        report = await imports.run(
+            s.catalog, actor, bytes(data), file_format, content_type, policy, confirmation
+        )
+        await s.tx.commit()
+        if report.get("code") == "draft_write_failed":
+            raise Problem("draft_write_failed", status=500)
+        return report
+
     @routes.post("/admin/content/import")
     async def ingest(
+        request: Request,
         bundle: Bundle,
         s: Annotated[EditorialScope, Depends(scope)],
         actor: Annotated[Actor, Depends(require("content:write"))],
         dry_run: bool = False,
     ) -> dict[str, object]:
+        s.catalog.request_id = UUID(request.state.request_id)
+        if not dry_run and len(bundle.items) > 1:
+            raise Problem("bulk_confirmation_required")
         report = await s.catalog.ingest(actor, bundle)
         if not dry_run:
             await s.tx.commit()
@@ -102,11 +290,13 @@ def router(scope: Callable[..., Any], require: Callable[..., Any]) -> APIRouter:
 
     @routes.post("/admin/content/{identity}/actions")
     async def act(
+        request: Request,
         identity: UUID,
         decision: Decision,
         s: Annotated[EditorialScope, Depends(scope)],
         actor: Annotated[Actor, Depends(require("self:read", frozenset({"editor", "reviewer"})))],
     ) -> dict[str, object]:
+        s.catalog.request_id = UUID(request.state.request_id)
         state = await s.catalog.decide(actor, identity, decision)
         await s.tx.commit()
         return {"state": state, "version": decision.version + 1}

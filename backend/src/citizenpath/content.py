@@ -6,7 +6,9 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Locale = Literal["en", "fr"]
-Kind = Literal["source", "rule", "chapter", "topic", "concept", "lesson", "question", "guide"]
+Kind = Literal[
+    "source", "rule", "chapter", "topic", "concept", "lesson", "question", "guide", "specification"
+]
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,79}$")]
 Text = Annotated[
     str,

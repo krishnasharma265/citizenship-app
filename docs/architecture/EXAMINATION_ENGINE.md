@@ -4,7 +4,7 @@ CitizenPath provides independent rehearsal. Scores have no official effect. The 
 
 ## Specification and ownership
 
-Revision 1 is a reviewed code configuration in examinations/service.py. It activates on 2026-12-18 UTC for CitizenPath. [Evidence B4 and B](../research/legal/SOURCES.md) supports 20 multiple-choice or true/false items, English or French, 45 continuous minutes and a pass at 15 correct. Timer expiry submits saved answers even during disconnection. Uniform random selection without replacement from the approved mock pool is a CitizenPath policy. No official question bank or official topic distribution is claimed.
+Revision 1 is a reviewed code configuration in examinations/public.py. It activates on 2026-12-18 UTC for CitizenPath. [Evidence B4 and B](../research/legal/SOURCES.md) supports 20 multiple-choice or true/false items, English or French, 45 continuous minutes and a pass at 15 correct. Timer expiry submits saved answers even during disconnection. Uniform random selection without replacement from the approved mock pool is a CitizenPath policy. No official question bank or official topic distribution is claimed.
 
 Change rules by reviewing the evidence, incrementing the revision, setting publication status and an inclusive start and optional exclusive end, and testing threshold and timing boundaries. Deploy coordinated API replicas. Each attempt stores its full immutable specification snapshot. New revisions affect only new attempts. Preserve readers for older snapshot formats.
 

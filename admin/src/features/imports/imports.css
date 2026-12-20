@@ -1,0 +1,43 @@
+.imports a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.imports select,
+.imports input[type="file"] {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 9px;
+}
+.imports input::file-selector-button {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  margin-right: 12px;
+}
+.imports .metric {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.imports .metric strong {
+  font-size: 1.3rem;
+  display: block;
+}
+.imports summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+}
+.imports .event {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin-top: 10px;
+}
+.imports td:nth-child(2) {
+  width: 24%;
+}

@@ -116,3 +116,6 @@ class Observations:
                 .distinct()
             )
         )
+
+
+Index("ix_report_progress_observation", Evidence.occurred_at)

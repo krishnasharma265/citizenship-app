@@ -10,22 +10,25 @@ from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
-from citizenpath.modules.administration.public import Bundle
+from citizenpath.modules.administration.imports import MAX_BYTES
+from citizenpath.modules.administration.public import Bundle, unique_fields
 
 
-def unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
-    if len(dict(items)) != len(items):
-        raise ValueError("Duplicate JSON property")
-    return dict(items)
-
-
-def load_bundle(path: Path) -> Bundle:
-    return Bundle.model_validate(
-        json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+def read_file(path: Path) -> tuple[bytes, Bundle]:
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("File exceeds 2 MiB")
+    return raw, Bundle.model_validate(
+        json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_fields)
     )
 
 
-def send(bundle: Bundle, origin: str, dry_run: bool) -> None:
+def load_bundle(path: Path) -> Bundle:
+    return read_file(path)[1]
+
+
+def send(bundle: Bundle, origin: str, dry_run: bool, body: bytes) -> None:
     url = urlsplit(origin)
     if not url.hostname or url.username or url.path or url.fragment or url.query:
         raise SystemExit("Expected an origin without a path")
@@ -52,17 +55,33 @@ def send(bundle: Bundle, origin: str, dry_run: bool) -> None:
             "Content-Type": "application/json",
             "Cookie": "; ".join(f"{k}={v.value}" for k, v in cookie.items()),
         }
-        conn.request(
-            "POST",
-            "/api/v1/admin/content/import?dry_run=" + str(dry_run).lower(),
-            body=bundle.model_dump_json().encode(),
-            headers=headers,
+        bulk = len(bundle.items) > 1
+        params = "?file_format=json&content_type=mixed&policy=revise"
+        path = (
+            "/api/v1/admin/imports/preview" + params
+            if bulk
+            else "/api/v1/admin/content/import?dry_run=" + str(dry_run).lower()
         )
+        conn.request("POST", path, body=body, headers=headers)
         response = conn.getresponse()
         result = json.loads(response.read())
         print(json.dumps(result, indent=2))
-        if response.status != 200:
+        if response.status != 200 or bulk and result.get("outcome") != "validated":
             raise SystemExit(1)
+        if bulk and not dry_run:
+            if input("Type IMPORT to create the displayed draft revisions: ") != "IMPORT":
+                raise SystemExit("Cancelled")
+            conn.request(
+                "POST",
+                "/api/v1/admin/imports/execute" + params + "&confirmation=" + result["id"],
+                body=body,
+                headers=headers,
+            )
+            response = conn.getresponse()
+            result = json.loads(response.read())
+            print(json.dumps(result, indent=2))
+            if response.status != 200 or result.get("outcome") != "completed":
+                raise SystemExit(1)
     finally:
         conn.close()
 
@@ -81,15 +100,15 @@ def main() -> None:
     if not args.path:
         parser.error("Supply an input file")
     try:
-        bundle = load_bundle(args.path)
+        raw, bundle = read_file(args.path)
     except ValidationError as exc:
         for error in exc.errors(include_input=False, include_url=False):
             print(error["loc"], error["msg"])
         raise SystemExit(1) from None
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, RecursionError) as exc:
         raise SystemExit(str(exc)) from None
     if args.apply or args.dry_run:
-        send(bundle, args.origin, args.dry_run)
+        send(bundle, args.origin, args.dry_run, raw)
     else:
         print(f"{len(bundle.items)} items passed local schema validation. No database access.")
 

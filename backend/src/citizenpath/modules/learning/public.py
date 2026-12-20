@@ -20,6 +20,7 @@ class Topic(Cited):
 
 
 class Concept(Cited):
+    description: Translation | None = None
     kind: Literal["concept"]
     title: Translation
     topic: Ref

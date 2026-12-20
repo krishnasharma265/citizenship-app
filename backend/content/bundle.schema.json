@@ -225,6 +225,17 @@
           "title": "Sources",
           "type": "array"
         },
+        "description": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Translation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "title": {
           "$ref": "#/$defs/Translation"
         },
@@ -358,6 +369,35 @@
           "title": "Sources",
           "type": "array"
         },
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "application",
+                "documents",
+                "examination",
+                "requirements"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegalEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "title": {
           "$ref": "#/$defs/Translation"
         },
@@ -385,6 +425,58 @@
         "steps"
       ],
       "title": "Guide",
+      "type": "object"
+    },
+    "LegalEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "verification_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification Record"
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution"
+        },
+        "restrictions": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Restrictions"
+        }
+      },
+      "title": "LegalEvidence",
       "type": "object"
     },
     "Lesson": {
@@ -542,6 +634,170 @@
         "label"
       ],
       "title": "Option",
+      "type": "object"
+    },
+    "Proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "const": "canada-mock",
+          "title": "Key",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "specification",
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "effective_from": {
+          "format": "date",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "verified_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified On"
+        },
+        "review_due": {
+          "format": "date",
+          "title": "Review Due",
+          "type": "string"
+        },
+        "reuse": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "original",
+            "licensed",
+            "link_only"
+          ],
+          "title": "Reuse",
+          "type": "string"
+        },
+        "rights_record": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "pattern": "^[^<>\\x00]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rights Record"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "count": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "title": "Count",
+          "type": "integer"
+        },
+        "threshold": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "title": "Threshold",
+          "type": "integer"
+        },
+        "duration_seconds": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "title": "Duration Seconds",
+          "type": "integer"
+        },
+        "languages": {
+          "items": {
+            "enum": [
+              "en",
+              "fr"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Languages",
+          "type": "array"
+        },
+        "formats": {
+          "items": {
+            "enum": [
+              "multiple_choice",
+              "true_false"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Formats",
+          "type": "array"
+        },
+        "policy": {
+          "const": "distinct_random_mock",
+          "title": "Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "revision",
+        "kind",
+        "effective_from",
+        "review_due",
+        "sources",
+        "count",
+        "threshold",
+        "duration_seconds",
+        "languages",
+        "formats",
+        "policy"
+      ],
+      "title": "Proposal",
       "type": "object"
     },
     "Question": {
@@ -849,6 +1105,17 @@
           "title": "Sources",
           "type": "array"
         },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegalEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "legal_reference": {
           "maxLength": 16000,
           "minLength": 1,
@@ -967,6 +1234,35 @@
           ],
           "default": null,
           "title": "Rights Record"
+        },
+        "classification": {
+          "anyOf": [
+            {
+              "enum": [
+                "legislation",
+                "proposed",
+                "historical",
+                "administrative"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classification"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegalEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "url": {
           "maxLength": 16000,
@@ -1216,6 +1512,7 @@
             "question": "#/$defs/Question",
             "rule": "#/$defs/Rule",
             "source": "#/$defs/Source",
+            "specification": "#/$defs/Proposal",
             "topic": "#/$defs/Topic"
           },
           "propertyName": "kind"
@@ -1244,6 +1541,9 @@
           },
           {
             "$ref": "#/$defs/Guide"
+          },
+          {
+            "$ref": "#/$defs/Proposal"
           }
         ]
       },

@@ -23,7 +23,7 @@ from citizenpath.modules.authentication.crypto import Crypto
 from citizenpath.modules.authentication.persistence import PostgresStore
 from citizenpath.modules.authentication.service import Auth
 from citizenpath.modules.citizenship_guidance.models import GuideRevision
-from citizenpath.modules.examinations.models import Attempts, ExamRow
+from citizenpath.modules.examinations.models import Attempts, ExamRow, ProposalRevision
 from citizenpath.modules.examinations.service import Exams, Refused
 from citizenpath.modules.learning.completion import Completions
 from citizenpath.modules.learning.models import (
@@ -52,6 +52,7 @@ def catalog(tx: UnitOfWork, *, testing: bool = False) -> Catalog:
         "concept": ConceptRevision,
         "lesson": LessonRevision,
         "question": QuestionRevision,
+        "specification": ProposalRevision,
         "guide": GuideRevision,
     }
     return Catalog(

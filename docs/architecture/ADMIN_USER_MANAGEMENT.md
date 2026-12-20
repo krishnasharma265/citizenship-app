@@ -1,0 +1,7 @@
+# Account administration
+
+Only the administrator role can search retained accounts by UUID prefix and filter by role, status or verification. Pages contain 20 accounts. Detail includes version, registration time when known, closing time and the newest 50 live session identifiers and creation times. Pending accounts await verification. Closing denotes queued erasure. After worker deletion lookup returns 404. Staff cannot cancel erasure, impersonate a user or export the directory.
+
+A sign-in within ten minutes, a reason code, target version and confirmation are required for sensitive actions. The service locks the account and checks state. Suspension and reactivation move between active and suspended. Both revoke sessions and invalidate outstanding action links. Revocation of one live session checks ownership. Role changes require active verified staff with an enrolled factor and are limited to editor, reviewer and auditor. They revoke sessions and invalidate links. Review remains independent of authorship even after role changes.
+
+Self-management and all administrator targets are protected in this interface. Administrator provisioning is out of band. Use the isolated fixture tool only for local tests. Self-closure serializes administrator checks with a transaction advisory lock and requires a second active verified administrator with MFA. Production provisioning, emergency recovery and periodic access review need separate operational approval.

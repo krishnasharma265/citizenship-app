@@ -10,7 +10,7 @@
 | D04 | Original pilot proposal, mobile scope updated by D16 | Free adult study pilot, same-origin browser and English first. Smaller initial scope leaves French launch, native mobile and offline synchronization unresolved. |
 | D05 | Proposal | Synchronous data access, atomic progress and a PostgreSQL-backed delivery worker avoid extra services. Monitor lock waits, retries and polling overhead. |
 | D06 | Required safeguard | Research is evidence awaiting review. No unverified rule may drive eligibility. No MVP assessment, payments or advanced AI integration. |
-| D07 | Architecture approved in D08 | Implementation authorization extends through Phase 8G under D22. Phase 8H and public release require separate approval. |
+| D07 | Architecture approved in D08 | Phase 8H stabilization authorized under D23. Public release requires separate approval. |
 
 ## Decisions still needed
 
@@ -134,3 +134,35 @@ Owner authorization covers the remaining MVP mobile interfaces. Keep the [existi
 Use the existing recovery and reset protocol. Revoke listed sessions individually with the current one last, acknowledge partial failure and avoid a claim of atomic global logout. Require fresh proof and affirmative confirmation before deletion. Preserve queued erasure and invalidate local private state after acceptance.
 
 Offer published guidance to guests and members. Keep checklist marks transient and official links subject to confirmation, publication checks and a strict government HTTPS allowlist. Keep all policy drafts visibly marked and defer final terms, support channels and legal approval. Preserve all existing production gates. Phase 8H and release need separate owner authorization.
+
+## D23 — 2026-12-20 · Phase 8H stabilization only
+
+The owner authorized execution, integration testing and defect resolution through Phase 8H and chose installed tools only. Use isolated credentials, disposable databases and the existing editorial controls. Separate backend, Flutter, emulator and physical-device evidence. Native acceptance remains open. Phase 9, new features, production publication and deployment require separate approval.
+
+## D24 — 2026-12-20 · Phase 9A administration foundation
+
+The owner authorized the staff web foundation, authentication, authorization and verification only. Use [React and strict TypeScript](architecture/ADMIN_ARCHITECTURE.md) under admin/ and the existing FastAPI modular monolith. Add a read-only staff permission projection. Preserve current credentials, rotating cookies, MFA, actor checks, database schema and independent publication decisions. Show only known user-scoped data. Defer full staff modules, general provisioning and deployment. Phase 9B requires separate approval. Android physical-device acceptance and iOS validation remain outstanding.
+
+## D25 — 2026-12-20 · Phase 9B learning content management
+
+The owner authorized learning management under existing publication policies. Add a scoped staff index and reuse immutable import, versioned decisions and append-only audit infrastructure. Editing a draft also creates a new revision because database triggers freeze snapshots at creation. Chapter membership follows the pinned topic. Use reviewer withdrawal for archival. Do not delete history or implement an approval dashboard, assessment algorithms or new services. No later phase or public release is authorized.
+
+## D26 — 2026-12-20 · Phase 9C inventories and examination management
+
+Use the existing bilingual question model and immutable editorial revisions. Derive coverage through pinned concepts and preserve the original pool. Keep the reviewed exam baseline in code and store proposals separately. Check eligible mock inventory at submission and block activation. No approval dashboard, bulk import interface, deployment or subsequent phase is authorized.
+
+## D27 — 2026-12-20 · Phase 9D review and publication
+
+Separate approval from publication using the existing reviewer permission and an approved state. Require fresh review for every new revision. Close correction requests as rejected with a retained explanation. Keep the existing shared queue model without assignments. Preserve the independent author boundary and disable proposal activation. Development scope only. Production decisions, deployment and Phase 9E require separate authorization.
+
+## D28 — 2026-12-20 · Phase 9E Canadian legal content
+
+Extend existing immutable source, rule and guide snapshots and reuse Phase 9D review. Use manual evidence references and an on-demand 30-day reverification view. Keep proposed and historical sources outside publication. Preserve legacy records and require complete evidence for new decisions. No active migration, production approval, deployment, personalized legal decision or Phase 9F authorization.
+
+## D29 — 2026-12-20 · Phase 9F draft imports
+
+Use the existing 500-record document ceiling and a 2 MiB per-request cap. Keep bounded synchronous batches based on [isolated measurements](testing/IMPORT_PERFORMANCE_REPORT.md). Store append-only receipts and require explicit confirmation before every multi-record write. Invalidate previews on any editorial audit change or after 15 minutes or UTC midnight. Keep uploads in memory. No production publication, active migration, deployment or Phase 9G authorization.
+
+## D30 — 2026-12-20 · Phase 9G
+
+Separate administrators from auditors and publishers. Restrict reassignment to enrolled non-administrator staff. Protect every administrator target and serialize last-administrator closure checks. Require a ten-minute login window and purpose codes. Keep immutable event records in PostgreSQL. Use bounded UTC reports with a five-learner disclosure threshold and direct SQL based on [measurements](testing/ANALYTICS_PERFORMANCE_REPORT.md). These development defaults require privacy and operational review before release.

@@ -55,3 +55,6 @@ class Turn(Base):
             "(answered IS NOT NULL OR correct IS NULL)"
         ),
     )
+
+
+Index("ix_report_questions_practice_session", PracticeSession.started)

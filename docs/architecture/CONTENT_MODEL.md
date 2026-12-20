@@ -34,8 +34,10 @@ stateDiagram-v2
     [*] --> Draft
     Draft --> InReview: author submits
     InReview --> Rejected: independent rejection
-    InReview --> Published: independent approval
-    Published --> Superseded: successor approved
+    InReview --> Approved: independent approval
+    Approved --> Rejected: correction or rejection
+    Approved --> Published: reviewer publishes
+    Published --> Superseded: successor published
     Published --> Withdrawn: reviewer withdraws
     Published --> Expired: cutoff reached
 ```

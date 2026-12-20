@@ -148,7 +148,9 @@ def test_learning(
         client.post(
             f"admin/content/{ids[0]}/actions",
             headers=staff["reviewer"],
-            json=dict(action="withdraw", reason="unsafe", version=3),
+            json=dict(
+                action="withdraw", comment="Remove unsafe fixture", reason="unsafe", version=4
+            ),
         ).status_code
         == 200
     )

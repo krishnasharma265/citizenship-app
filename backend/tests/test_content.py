@@ -15,6 +15,7 @@ from sqlalchemy.exc import DBAPIError
 from citizenpath.bootstrap import catalog
 from citizenpath.import_content import load_bundle
 from citizenpath.modules.administration import persistence
+from citizenpath.modules.administration.models import Audit
 from citizenpath.modules.administration.public import Bundle, Problem, transition
 from citizenpath.modules.authentication.crypto import Crypto
 from citizenpath.modules.authentication.models import Credential, Session
@@ -130,6 +131,14 @@ def sample() -> dict[str, Any]:
     prefix = "k" + uuid4().hex[:10] + "-"
     now = datetime.now(UTC).date()
     for item in doc["items"]:
+        if item["kind"] in ("source", "guide"):
+            item["evidence"] = dict(
+                verification_record="test", attribution="test", restrictions="isolated"
+            )
+            if item["kind"] == "source":
+                item["classification"] = "administrative"
+            else:
+                item["category"] = "application"
         item["key"] = prefix + item["key"]
         item.update(
             reuse="licensed",
@@ -190,6 +199,22 @@ def staff(client: TestClient, config: Settings) -> dict[str, dict[str, str]]:
 IMPORT = "admin/content/import"
 
 
+def confirmed_import(
+    client: TestClient, headers: dict[str, str], body: dict[str, Any], policy: str = "revise"
+) -> Any:
+    params = dict(file_format="json", content_type="mixed", policy=policy)
+    preview = client.post("admin/imports/preview", params=params, headers=headers, json=body)
+    assert preview.status_code == 200 and preview.json()["outcome"] == "validated", preview.text[
+        :500
+    ]
+    return client.post(
+        "admin/imports/execute",
+        params=params | dict(confirmation=preview.json()["id"]),
+        headers=headers,
+        json=body,
+    )
+
+
 def test_import(
     client: TestClient, staff: dict[str, dict[str, str]], sample: dict[str, Any]
 ) -> None:
@@ -200,18 +225,21 @@ def test_import(
     items = sample["items"]
     saved = items[-1]["sources"][0]["key"]
     items[-1]["sources"][0]["key"] = "absent"
-    bad = client.post(IMPORT, json=sample, headers=editor)
+    bad = client.post(IMPORT + "?dry_run=true", json=sample, headers=editor)
     assert bad.status_code == 422 and bad.json()["code"] == "invalid_reference"
     items[-1]["sources"][0]["key"] = saved
     items[4]["prerequisites"] = [{"key": items[5]["key"], "revision": 1}]
-    assert client.post(IMPORT, json=sample, headers=editor).json()["code"] == "prerequisite_cycle"
+    assert (
+        client.post(IMPORT + "?dry_run=true", json=sample, headers=editor).json()["code"]
+        == "prerequisite_cycle"
+    )
     del items[4]["prerequisites"]
     items[0]["reuse"] = "pending"
-    first = client.post(IMPORT, json=sample, headers=editor).json()["items"]
+    first = confirmed_import(client, editor, sample).json()["items"]
     assert all(i["result"] == "created" for i in first)
-    second = client.post(IMPORT, json=sample, headers=editor).json()["items"]
-    assert all(i["result"] == "unchanged" for i in second)
-    assert first[0]["id"] == second[0]["id"]
+    second = confirmed_import(client, editor, sample, "skip").json()
+    assert second["skipped"] == len(first) and second["items"] == []
+    assert client.get("admin/content/" + first[0]["id"], headers=editor).json()["version"] == 1
     path = f"admin/content/{first[0]['id']}/actions"
     assert (
         client.post(
@@ -235,13 +263,19 @@ def test_publication(
 ) -> None:
     c = client
     items = sample["items"]
-    ids = [d["id"] for d in c.post(IMPORT, json=sample, headers=staff["editor"]).json()["items"]]
+    ids = [d["id"] for d in confirmed_import(c, staff["editor"], sample).json()["items"]]
 
     def act(index: int, action: str, version: int, role: str = "reviewer") -> int:
         response = c.post(
             f"admin/content/{ids[index]}/actions",
             headers=staff[role],
-            json={"action": action, "version": version, "reason": "checked"},
+            json={
+                "action": action,
+                "bilingual": action == "approve",
+                "comment": "Withdraw test source" if action == "withdraw" else None,
+                "version": version,
+                "reason": "checked",
+            },
         )
         return int(response.status_code)
 
@@ -255,6 +289,7 @@ def test_publication(
     assert act(0, "approve", 1) == 412
     for i in range(len(ids)):
         assert act(i, "approve", 2) == 200
+        assert act(i, "publish", 3) == 200
     assert c.get(path + "?locale=fr").json()["body"] == items[6]["body"]["fr"]
     assert c.get("learning/topic?parent=" + items[2]["key"]).json()[0]["key"] == items[3]["key"]
     assert c.get("guidance/" + items[9]["key"]).json()["steps"][0]["handoff"] == items[1]["url"]
@@ -287,12 +322,12 @@ def test_publication(
     assert c.portal
     c.portal.call(inspect)
     items[7]["correct"] = "a"
-    assert c.post(IMPORT, json=sample, headers=staff["editor"]).status_code == 409
+    assert c.post(IMPORT + "?dry_run=true", json=sample, headers=staff["editor"]).status_code == 409
     with monkeypatch.context() as m:
         m.setattr(persistence, "today_utc", lambda: datetime.now(UTC).date() + timedelta(days=1))
         assert c.get(selection).json() == []
         assert c.get(path).status_code == 404
-    assert act(0, "withdraw", 3) == 200
+    assert act(0, "withdraw", 4) == 200
     assert c.get(ref).status_code == 404
     assert c.get(path).status_code == 404
     assert c.get(selection).json() == []
@@ -307,18 +342,25 @@ def test_source_replacement(
     guide = sample["items"][9]
 
     def publish(items: list[dict[str, Any]]) -> None:
-        response = client.post(
-            IMPORT, json={"schema_version": 1, "items": items}, headers=staff["editor"]
-        )
+        response = confirmed_import(client, staff["editor"], dict(schema_version=1, items=items))
         assert response.status_code == 200
         for row in response.json()["items"]:
             url = f"admin/content/{row['id']}/actions"
-            for version, role, action in ((1, "editor", "submit"), (2, "reviewer", "approve")):
+            for version, role, action in (
+                (1, "editor", "submit"),
+                (2, "reviewer", "approve"),
+                (3, "reviewer", "publish"),
+            ):
                 assert (
                     client.post(
                         url,
                         headers=staff[role],
-                        json={"version": version, "action": action, "reason": "test"},
+                        json={
+                            "version": version,
+                            "action": action,
+                            "bilingual": action == "approve",
+                            "reason": "test",
+                        },
                     ).status_code
                     == 200
                 )
@@ -370,14 +412,23 @@ def test_lesson_expiry(
     items = sample["items"]
     items[6]["review_due"] = items[0]["review_due"]
     items[0]["review_due"] = items[1]["review_due"]
-    results = client.post(IMPORT, json=sample, headers=staff["editor"]).json()["items"]
+    results = confirmed_import(client, staff["editor"], sample).json()["items"]
     for entry in results[:7]:
         path = f"admin/content/{entry['id']}/actions"
-        for version, role, action in ((1, "editor", "submit"), (2, "reviewer", "approve")):
+        for version, role, action in (
+            (1, "editor", "submit"),
+            (2, "reviewer", "approve"),
+            (3, "reviewer", "publish"),
+        ):
             result = client.post(
                 path,
                 headers=staff[role],
-                json={"version": version, "action": action, "reason": "test"},
+                json={
+                    "version": version,
+                    "action": action,
+                    "bilingual": action == "approve",
+                    "reason": "test",
+                },
             )
             assert result.status_code == 200
     lesson = "lessons/" + items[6]["key"]
@@ -387,3 +438,126 @@ def test_lesson_expiry(
     )
     assert client.get(lesson).status_code == 404
     assert client.get("references/" + items[0]["key"] + "?revision=1").status_code == 200
+
+
+def test_staff_context(client: TestClient, staff: dict[str, dict[str, str]]) -> None:
+    assert client.get("admin/me").status_code == 401
+    assert client.get("admin/me", headers=staff["learner"]).status_code == 403
+    identities = set()
+    for role, grant in (
+        ("editor", "content:write"),
+        ("reviewer", "content:approve"),
+        ("auditor", "audit:read"),
+    ):
+        headers = staff[role]
+        response = client.get("admin/me", headers=headers)
+        assert response.status_code == 200
+        view = response.json()
+        assert view["role"] == role
+        assert view["permissions"] == [grant, "sessions:manage"]
+        assert view["user_id"] == client.get("me", headers=headers).json()["id"]
+        identities.add(view["user_id"])
+        sessions = client.get("auth/sessions", headers=headers).json()
+        assert [s["id"] for s in sessions] == [view["session_id"]]
+        assert client.get("admin/audit", headers=headers).status_code == (
+            200 if role == "auditor" else 403
+        )
+        assert client.delete("auth/session", headers=headers).status_code == 204
+        assert client.get("admin/me", headers=headers).status_code == 401
+    assert len(identities) == 3
+
+
+def test_learning_workspace(
+    client: TestClient, staff: dict[str, dict[str, str]], sample: dict[str, Any]
+) -> None:
+    path = "admin/learning"
+    editor = staff["editor"]
+    params = dict(kind="chapter")
+    assert client.get(path, params=params).status_code == 401
+    for role in ("learner", "auditor"):
+        assert client.get(path, params=params, headers=staff[role]).status_code == 403
+    assert client.get(path + "?kind=question", headers=editor).status_code == 422
+    items = sample["items"]
+    items[4]["description"] = dict(en="Description", fr="Description française")
+    items[2]["title"]["fr"] = "Unité " + items[2]["key"]
+    created = confirmed_import(client, editor, sample)
+    assert created.status_code == 200
+    ids = created.json()["items"]
+    for item in items[:7]:
+        view = client.get(
+            path, params=dict(kind=item["kind"], key=item["key"]), headers=staff["reviewer"]
+        ).json()
+        assert len(view["items"]) == 1 and not view["items"][0]["visible"]
+    concept = client.get("admin/content/" + ids[4]["id"], headers=editor).json()
+    assert concept["document"]["description"] == items[4]["description"]
+    key = items[2]["key"]
+    query = dict(kind="chapter", search="unité " + key, state="draft", limit=1)
+    row = client.get(path, params=query, headers=editor).json()["items"][0]
+    assert row["dependents"] == 1
+    assert row["chapter"] is None
+    action = "admin/content/" + row["id"] + "/actions"
+    submit = client.post(
+        action, headers=editor, json=dict(action="submit", version=1, reason="review")
+    )
+    assert submit.status_code == 200
+    assert (
+        client.post(
+            action, headers=editor, json=dict(action="submit", version=1, reason="review")
+        ).status_code
+        == 412
+    )
+    next_doc = dict(items[2], revision=2, position=12)
+    payload = dict(schema_version=1, items=[next_doc])
+    assert client.post(IMPORT + "?dry_run=true", json=payload, headers=editor).status_code == 200
+    assert not client.get(path, params=query, headers=editor).json()["items"]
+    assert client.post(IMPORT, json=payload, headers=editor).status_code == 200
+    history = dict(kind="chapter", key=key, limit=1)
+    page = client.get(path, params=history, headers=editor).json()
+    assert page["more"] and page["items"][0]["position"] == 12
+    previous = client.get(path, params=history | dict(offset=1), headers=editor).json()["items"][0]
+    exact = client.get(path, params=history | dict(revision=1), headers=editor).json()
+    assert exact == {"items": [previous], "more": False}
+    assert previous["state"] == "in_review" and previous["latest"] == 2
+    assert previous["revision"] == 1 and previous["position"] != 12
+    next_doc["position"] = 99
+    assert client.post(IMPORT, json=payload, headers=editor).status_code == 409
+    after = 0
+    events: list[dict[str, Any]] = []
+    while batch := client.get(
+        "admin/audit", params=dict(after=after), headers=staff["auditor"]
+    ).json():
+        after = batch[-1]["id"]
+        events.extend(r for r in batch if r["release"] == row["id"])
+    assert [r["request_id"] for r in events] == [
+        r.headers["X-Request-ID"] for r in (created, submit)
+    ]
+    assert [r["outcome"] for r in events] == ["draft", "in_review"]
+    assert all(
+        r["actor"] == row["author"] and r["key"] == key and r["revision"] == 1 for r in events
+    )
+
+
+def test_audit_failure_rolls_back_learning(
+    client: TestClient,
+    staff: dict[str, dict[str, str]],
+    sample: dict[str, Any],
+) -> None:
+    from sqlalchemy import event
+
+    headers = staff["editor"]
+    key = sample["items"][2]["key"]
+
+    def fail(*args: object) -> None:
+        raise RuntimeError("audit insert failed")
+
+    # Run the same failure path as a rejected append inside the unit of work.
+    event.listen(Audit, "before_insert", fail)
+    try:
+        response = confirmed_import(client, headers, sample)
+    finally:
+        event.remove(Audit, "before_insert", fail)
+    assert response.status_code == 500
+    assert "audit insert failed" not in response.text
+    assert client.get("admin/imports", headers=headers).json()["items"][0]["outcome"] == "failed"
+    params = dict(kind="chapter", key=key)
+    assert client.get("admin/learning", headers=headers, params=params).json()["items"] == []

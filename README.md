@@ -153,3 +153,13 @@ From the configured backend environment run `.venv/bin/alembic upgrade head` bef
 With a verified learner bearer token, request `GET /api/v1/me/progress?timezone=America%2FToronto`. To record a lesson, fetch `GET /api/v1/lessons/{key}` and send its revision_id to `PUT /api/v1/me/completions/{revision_id}` with the same bearer, Origin and CSRF credentials. An empty curriculum produces null completion percentages. Use the isolated PostgreSQL test setup for `.venv/bin/pytest tests/test_progress.py -q`.
 
 See [dashboard routes](docs/API_DOCUMENTATION.md#phase-7-progress), [metrics and threshold configuration](docs/architecture/PROGRESS_ENGINE.md) and [evidence contract](docs/architecture/LEARNING_EVIDENCE_CONTRACT.md). Readiness only summarizes study targets.
+
+## Phase 8H integration
+
+Use the [isolated PostgreSQL tests](#integration-tests-and-quality-checks) and [Android setup](mobile/README.md#phase-8h-android-setup). Run the full suite on a fresh disposable test database. From backend/ use `uv run --locked pytest -q tests/test_mobile_inventory.py tests/test_mobile_exam.py` for the bilingual editorial fixtures. These tests leave short-lived test records until the disposable database is discarded. Never copy them into the regular catalogue.
+
+See [integration evidence](docs/testing/INTEGRATION_TEST_REPORT.md), [device status](docs/testing/DEVICE_TEST_REPORT.md) and [release gates](docs/testing/RELEASE_READINESS.md).
+
+## Phase 9A staff administration
+
+The [admin workspace](admin/README.md) uses the existing FastAPI session and permission system. Run it on localhost:5173 with an isolated development API on port 8001. Follow [private provisioning](docs/architecture/ADMIN_AUTHORIZATION.md) for local staff credentials. The [architecture](docs/architecture/ADMIN_ARCHITECTURE.md), [design system](docs/architecture/ADMIN_DESIGN_SYSTEM.md) and [test report](docs/TEST_REPORT.md) describe current scope. Phase 9B enables [learning content management](admin/README.md#learning-content). Full reviewer and audit dashboards remain planned. No public deployment or production provisioning is included.

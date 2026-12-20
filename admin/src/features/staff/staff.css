@@ -1,0 +1,59 @@
+.staff-tools select {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+}
+.staff-tools .tile {
+  padding: 15px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.staff-tools dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.staff-tools .tile dd {
+  font-size: 1.18rem;
+  font-weight: 650;
+  margin-top: 6px;
+}
+.staff-tools .bars {
+  height: 170px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  margin: 24px 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 1px,
+    transparent 1px 25%
+  );
+}
+.staff-tools .bars div {
+  flex: 1;
+  background: var(--green);
+  border-radius: 4px 4px 0 0;
+}
+.staff-tools .event {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin-top: 10px;
+}
+.staff-tools summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+}
+.staff-tools .event dl {
+  margin-top: 12px;
+  line-height: 1.9;
+}
+.staff-tools td:nth-child(2) {
+  width: auto;
+}
+.staff-tools .title-link {
+  overflow-wrap: anywhere;
+}

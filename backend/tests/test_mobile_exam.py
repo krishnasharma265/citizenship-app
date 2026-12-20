@@ -5,7 +5,7 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
-from test_content import IMPORT
+from test_content import confirmed_import
 from test_content import staff as staff
 from test_mobile_inventory import cards, text
 
@@ -64,17 +64,26 @@ def publish_mock(
     ):
         raise RuntimeError("Isolated test database required")
     bundle = mock_bundle()
-    response = client.post(IMPORT, json=bundle, headers=staff["editor"])
+    response = confirmed_import(client, staff["editor"], bundle)
     assert response.status_code == 200
     keys = []
     for item, row in zip(bundle["items"], response.json()["items"], strict=True):
         if item["kind"] == "question":
             keys.append(row["id"])
-        for role, action, version in (("editor", "submit", 1), ("reviewer", "approve", 2)):
+        for role, action, version in (
+            ("editor", "submit", 1),
+            ("reviewer", "approve", 2),
+            ("reviewer", "publish", 3),
+        ):
             result = client.post(
                 f"admin/content/{row['id']}/actions",
                 headers=staff[role],
-                json=dict(action=action, version=version, reason="isolated_mock_review"),
+                json=dict(
+                    action=action,
+                    bilingual=action == "approve",
+                    version=version,
+                    reason="isolated_mock_review",
+                ),
             )
             assert result.status_code == 200
     return keys
@@ -125,7 +134,12 @@ def test_mobile_exam(
             client.post(
                 f"admin/content/{identity}/actions",
                 headers=staff["reviewer"],
-                json=dict(action="withdraw", version=3, reason="fixture_cleanup"),
+                json=dict(
+                    action="withdraw",
+                    comment="Remove unsafe fixture",
+                    version=4,
+                    reason="fixture_cleanup",
+                ),
             ).status_code
             == 200
         )

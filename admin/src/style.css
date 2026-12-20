@@ -1,0 +1,404 @@
+@import "tailwindcss";
+:root,
+.shell {
+  --bg: #f4f7fa;
+  --paper: white;
+  --line: #dbe3e9;
+  --text: #142c3c;
+  --muted: #506578;
+  --green: #076959;
+  --mint: #ddf6ed;
+  color: var(--text);
+  background: var(--bg);
+  font:
+    15px/1.55 Inter,
+    system-ui,
+    sans-serif;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #101c27;
+  --paper: #192b38;
+  --line: #365061;
+  --text: #edf5fa;
+  --muted: #bed0db;
+  --green: #7ce5c8;
+  --mint: #183f40;
+}
+.shell,
+.login {
+  min-height: 100dvh;
+}
+.login {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(ellipse at 85% 90%, #165c61, transparent 65%), #102637;
+}
+.card,
+dialog {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 3px 8px #10263705;
+}
+.login form,
+dialog {
+  width: min(100%, 415px);
+  padding: clamp(22px, 4vw, 38px);
+}
+dialog {
+  margin: auto;
+  color: var(--text);
+}
+dialog::backdrop,
+.shade {
+  background: #071a2caf;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  color: #21b99c;
+}
+.login .brand {
+  margin-bottom: 30px;
+}
+.login label {
+  display: block;
+  font-weight: 600;
+  margin: 20px 0;
+}
+.login input {
+  margin-top: 6px;
+}
+.login span[role="alert"] {
+  color: #9f213a;
+  font-size: 13px;
+}
+h1,
+h2 {
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin: 9px 0;
+}
+h2 {
+  font-size: 21px;
+}
+p,
+small,
+.tools {
+  color: var(--muted);
+}
+p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+button,
+input,
+select {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+input {
+  width: 100%;
+  color: var(--text);
+}
+input::placeholder {
+  color: var(--muted);
+}
+button,
+.module a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+button:hover,
+.module a {
+  color: var(--green);
+  background: var(--mint);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button.primary {
+  background: #067361;
+  color: white;
+  border-color: transparent;
+  padding: 12px 18px;
+}
+button.primary:hover {
+  background: #065649;
+}
+:focus-visible {
+  outline: 3px solid #399fe8;
+  outline-offset: 3px;
+}
+.notice {
+  color: #82203a;
+  background: #fff0ee;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+.notice button {
+  background: white;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  background: #102637;
+  color: white;
+  padding: 28px 20px;
+  z-index: 3;
+  overflow: auto;
+}
+aside button {
+  background: transparent;
+  border: none;
+}
+.eyebrow {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  color: #abc0ce;
+}
+aside .eyebrow {
+  padding-left: 14px;
+}
+nav a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-radius: 10px;
+  padding: 13px;
+  color: #d8e5ec;
+  margin-bottom: 6px;
+}
+nav svg,
+header svg {
+  width: 19px;
+  height: 19px;
+}
+nav small {
+  color: #b7cbd7;
+  font-size: 11px;
+  margin-left: auto;
+}
+nav a:hover {
+  background: #ffffff10;
+}
+nav a.active {
+  background: #18514f;
+  color: white;
+}
+nav a.active svg {
+  color: #80efd2;
+}
+.workspace {
+  margin-left: 250px;
+}
+header,
+.row,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+header {
+  height: 76px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 0 4%;
+  font-weight: 600;
+}
+header button {
+  border: 0;
+  padding: 6px 10px;
+}
+.avatar,
+.metric svg {
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.popover {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  width: 210px;
+  z-index: 1;
+  box-shadow: 0 6px 25px #0002;
+  padding: 16px;
+}
+.popover button {
+  margin-top: 12px;
+  width: 100%;
+  justify-content: start;
+}
+.workspace main {
+  max-width: 1240px;
+  margin: auto;
+  padding: 32px 4%;
+}
+.hero {
+  background: #123d46 url("./ridge.svg") right center / auto 100% no-repeat;
+  color: white;
+  padding: 32px;
+  border-radius: 17px;
+}
+.hero p,
+.hero .eyebrow {
+  color: #c4eee5;
+}
+.metric {
+  padding: 20px;
+}
+.metric svg {
+  float: right;
+  padding: 8px;
+  border-radius: 10px;
+}
+.metric h2 {
+  margin-top: 10px;
+}
+.tools {
+  margin: 22px 0 15px;
+  max-width: 550px;
+}
+.tools input {
+  padding-left: 38px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+th,
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--muted);
+}
+.badge {
+  border-radius: 24px;
+  color: var(--green);
+  background: var(--mint);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.module a {
+  margin-top: 22px;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: 0;
+}
+.shade:hover {
+  background: #071a2caf;
+}
+@media (max-width: 1023px) {
+  aside {
+    display: none;
+  }
+  aside.open {
+    display: flex;
+    width: min(305px, 94vw);
+  }
+  .workspace {
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    background-image:
+      linear-gradient(90deg, #123d46 5%, #123d4666), url("./ridge.svg");
+    padding: 24px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  .tools select {
+    flex-grow: 1;
+  }
+  .workspace main {
+    padding-top: 18px;
+  }
+  th,
+  td {
+    padding: 12px 3px;
+    font-size: 12px;
+  }
+  td svg {
+    display: none !important;
+  }
+  table {
+    table-layout: fixed;
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+  th:last-child,
+  td:last-child {
+    text-align: right;
+    width: 76px;
+  }
+  .metric h2 {
+    font-size: 18px;
+  }
+  .metric p {
+    margin: 0;
+  }
+}
+@media (min-width: 1024px) {
+  header button.lg\:hidden,
+  aside button.lg\:hidden {
+    display: none;
+  }
+}

@@ -8,7 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
-from test_content import IMPORT
+from test_content import confirmed_import
 from test_content import sample as sample
 from test_content import staff as staff
 
@@ -49,16 +49,25 @@ def bank(client: TestClient, staff: dict[str, Headers], sample: Data) -> list[st
         concepts=items[7]["concepts"],
     )
     items.append(extra)
-    result = client.post(IMPORT, json=sample, headers=staff["editor"])
+    result = confirmed_import(client, staff["editor"], sample)
     assert result.status_code == 200, result.text
     ids = [item["id"] for item in result.json()["items"]]
     for rid in ids:
-        for action, version, role in (("submit", 1, "editor"), ("approve", 2, "reviewer")):
+        for action, version, role in (
+            ("submit", 1, "editor"),
+            ("approve", 2, "reviewer"),
+            ("publish", 3, "reviewer"),
+        ):
             assert (
                 client.post(
                     f"admin/content/{rid}/actions",
                     headers=staff[role],
-                    json=dict(action=action, version=version, reason="checked"),
+                    json=dict(
+                        action=action,
+                        bilingual=action == "approve",
+                        version=version,
+                        reason="checked",
+                    ),
                 ).status_code
                 == 200
             )
@@ -202,7 +211,9 @@ def test_authenticated(
         client.post(
             f"admin/content/{bank[0]}/actions",
             headers=staff["reviewer"],
-            json=dict(action="withdraw", version=3, reason="checked"),
+            json=dict(
+                action="withdraw", comment="Remove unsafe fixture", version=4, reason="checked"
+            ),
         ).status_code
         == 200
     )

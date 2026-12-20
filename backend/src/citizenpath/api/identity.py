@@ -10,7 +10,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy.exc import IntegrityError
 
-from citizenpath.api import content, examinations, practice, progress
+from citizenpath.api import content, examinations, practice, progress, staff
+from citizenpath.infrastructure.staff import guard_close
 from citizenpath.infrastructure.unit_of_work import UnitOfWork
 from citizenpath.modules.administration.persistence import Catalog
 from citizenpath.modules.authentication.crypto import Crypto
@@ -317,6 +318,7 @@ def router(settings: Settings, crypto: Crypto, bind: Callable[[UnitOfWork], Scop
         s: Annotated[Scope, Depends(scope)],
         actor: Annotated[Actor, Depends(require("self:delete"))],
     ) -> None:
+        await guard_close(s.tx.session, actor)
         await s.auth.close(actor.profile.id, body.password, body.otp)
         await s.tx.commit()
         response.delete_cookie(refresh_cookie, secure=secure, httponly=True, samesite="strict")
@@ -330,5 +332,6 @@ def router(settings: Settings, crypto: Crypto, bind: Callable[[UnitOfWork], Scop
     routes.include_router(progress.router(scope, require("self:read"), progress_limit, policy))
     routes.include_router(examinations.router(scope, require("self:read"), practice_limit))
     routes.include_router(practice.router(scope, require, practice_limit))
+    routes.include_router(staff.router(scope, require))
     routes.include_router(content.router(scope, require))
     return routes

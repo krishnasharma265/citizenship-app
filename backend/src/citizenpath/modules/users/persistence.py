@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, String, select
+from sqlalchemy import CheckConstraint, DateTime, Index, String, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +22,9 @@ class Account(Base):
     region: Mapped[Region | None] = mapped_column(String(2))
     status: Mapped[str]
     version: Mapped[int] = mapped_column(default=1)
+    registered_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
     closing_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
 
     def snapshot(self) -> Profile:
@@ -42,9 +45,16 @@ class Users:
         row = await self.db.get(Account, uid, with_for_update=True, populate_existing=True)
         return row.snapshot() if row else None
 
-    async def transition(self, uid: UUID, status: Literal["active", "closing"]) -> None:
+    async def transition(
+        self, uid: UUID, status: Literal["active", "suspended", "closing"]
+    ) -> None:
         row = await self.db.get(Account, uid, with_for_update=True)
-        if not row or (row.status, status) not in {("pending", "active"), ("active", "closing")}:
+        if not row or (row.status, status) not in {
+            ("pending", "active"),
+            ("active", "closing"),
+            ("active", "suspended"),
+            ("suspended", "active"),
+        }:
             raise ValueError("Invalid account transition")
         row.status = status
         row.version += 1
@@ -74,3 +84,6 @@ class Users:
         row = await self.db.get(Account, uid, with_for_update=True)
         if row and row.status == "closing":
             await self.db.delete(row)
+
+
+Index("ix_report_users_account", Account.registered_at)

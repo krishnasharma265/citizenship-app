@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import Field
 
 from citizenpath.content import Cited, Translation, Value
-from citizenpath.modules.legal_content.public import OfficialURL
+from citizenpath.modules.legal_content.public import LegalEvidence, OfficialURL
 
 
 class Step(Value):
@@ -13,6 +13,8 @@ class Step(Value):
 
 
 class Guide(Cited):
+    category: Literal["application", "documents", "examination", "requirements"] | None = None
+    evidence: LegalEvidence | None = None
     kind: Literal["guide"]
     title: Translation
     disclaimer: Translation

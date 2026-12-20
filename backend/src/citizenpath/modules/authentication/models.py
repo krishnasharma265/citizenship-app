@@ -11,7 +11,7 @@ class Credential(Base):
     __tablename__ = "auth_credential"
     __table_args__ = (
         CheckConstraint("email=lower(email)"),
-        CheckConstraint("role IN ('learner','editor','reviewer','auditor')"),
+        CheckConstraint("role IN ('learner','editor','reviewer','auditor','administrator')"),
     )
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users_account.id"), primary_key=True)
     email: Mapped[str] = mapped_column(unique=True)

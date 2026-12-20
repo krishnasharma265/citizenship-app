@@ -41,7 +41,12 @@ async def publish(work: Any, items: list[Data]) -> list[UUID]:
         for rid in ids:
             await bank.decide(editor, rid, Decision(action="submit", version=1, reason="checked"))
             await bank.decide(
-                reviewer, rid, Decision(action="approve", version=2, reason="checked")
+                reviewer,
+                rid,
+                Decision(action="approve", bilingual=True, version=2, reason="checked"),
+            )
+            await bank.decide(
+                reviewer, rid, Decision(action="publish", version=3, reason="checked")
             )
         await tx.commit()
         return ids
@@ -67,7 +72,11 @@ def pool(client: TestClient, sample: Data) -> Iterator[dict[str, Data]]:
     async def withdraw() -> None:
         async with work() as tx:
             await catalog(tx).decide(
-                actor("reviewer"), ids[0], Decision(action="withdraw", version=3, reason="cleanup")
+                actor("reviewer"),
+                ids[0],
+                Decision(
+                    action="withdraw", comment="Remove unsafe fixture", version=4, reason="cleanup"
+                ),
             )
             await tx.commit()
 
@@ -288,7 +297,9 @@ def test_pin_safety(
         client.post(
             f"admin/content/{shared}/actions",
             headers=staff["reviewer"],
-            json=dict(action="withdraw", version=3, reason="unsafe"),
+            json=dict(
+                action="withdraw", comment="Remove unsafe fixture", version=4, reason="unsafe"
+            ),
         ).status_code
         == 200
     )

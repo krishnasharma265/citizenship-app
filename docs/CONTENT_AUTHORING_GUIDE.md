@@ -16,7 +16,7 @@ uv run python -m citizenpath.import_content content/canada.demo.json --dry-run
 uv run python -m citizenpath.import_content content/canada.demo.json --apply
 ```
 
-The default target is http://localhost:8000. For another deployment use `--origin` with the exact configured, trusted HTTPS origin. Never use an untrusted endpoint. The command without a mode validates local structure only. It cannot check database references. Dry-run exercises authorization, links, graph checks and constraints in a transaction that rolls back. Its generated IDs are provisional. Apply commits all items or none. Keep the response IDs for review. No import can publish.
+The default target is http://localhost:8000. For another deployment use `--origin` with the exact configured, trusted HTTPS origin. Never use an untrusted endpoint. The command without a mode validates local structure only. It cannot check database references. Single-document dry runs roll back. Multi-record JSON uses the [bulk preview](architecture/BULK_IMPORT_ARCHITECTURE.md) with mixed selection and explicit revision policy. Preview writes only an import receipt. Apply asks for IMPORT before committing the complete batch. Keep the response IDs for review. No import can publish.
 
 ## File contract
 
@@ -46,11 +46,15 @@ For a roadmap include an educational disclaimer, ordered actions, general docume
 
 1. Import under the author account. Inspect the UUID through GET /api/v1/admin/content/{identity}. Keep the returned version.
 2. POST to /api/v1/admin/content/{identity}/actions with `{"action":"submit","version":1,"reason":"ready_for_review"}`. Use the authenticated CSRF procedure for every mutation.
-3. A different reviewer checks evidence, dates, rights, bilingual equivalence, answer accuracy, disclosures and dependency pins. Approve sources before dependent items. Send approve or reject with the new version and a concise reason code. Do not put private notes in reason codes.
-4. Check both public locales and the audit trail. For a correction, import the next complete revision. For urgent removal, a reviewer sends withdraw with the current version. Check that affected descendants disappear. Expired or withdrawn records cannot be republished in place.
+3. A different reviewer checks evidence, dates, rights, bilingual equivalence, answer accuracy, disclosures and dependency pins. Approve and publish sources before dependent items. Send approve with bilingual=true after independent verification, then publish with the returned version. See the [workflow](architecture/EDITORIAL_WORKFLOW.md). Do not put private notes in reason codes.
+4. Check both public locales and the audit trail. For a correction, import the next complete revision. For urgent removal, a reviewer sends withdraw with a nonblank comment and the current version. Check that affected descendants disappear. Expired or withdrawn records cannot be republished in place.
 
 An identical normalized import returns unchanged. A changed payload under an existing revision or a skipped revision returns 409. Wrong references, self-links, cycles and invalid translations are rejected. A stale action returns 412. Reload metadata before retrying. Rejection freezes the submitted record. Start another revision to correct it.
 
 ## Development bundle
 
 Ten draft candidates include two sources, one chapter, one topic, two concepts, one lesson, one practice question, one mock question and one two-step roadmap. The two original examples cover Canadian geography. They are unofficial, unverified and not for release. The source leads are [Canada’s Regions](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html) and [IRCC application instructions](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how.html). No sample legal rules or official test questions are included. Review dates are illustrative editorial deadlines. No sample has verification or licensing approval.
+
+## Legal snapshots
+
+Source, rule and guide revisions also follow the [source verification policy](architecture/SOURCE_VERIFICATION_POLICY.md). Complete the evidence fields and source classification or guide category as applicable before requesting approval. Reissue legacy records that lack evidence. The [staff workflow](architecture/LEGAL_CONTENT_MANAGEMENT.md) covers preview, verification and impact checks.

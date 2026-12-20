@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from test_content import DEMO, IMPORT
+from test_content import DEMO, IMPORT, confirmed_import
 from test_content import staff as staff
 
 from citizenpath.bootstrap import catalog, create_app
@@ -20,7 +20,7 @@ def text(en: str, fr: str) -> dict[str, str]:
     return {"en": en, "fr": fr}
 
 
-def cards() -> Data:
+def cards(*, study: bool = False) -> Data:
     today = datetime.now(UTC).date()
     prefix = f"synthetic8d-{uuid4().hex[:8]}-"
 
@@ -35,6 +35,20 @@ def cards() -> Data:
             review_due=str(today + timedelta(days=1)),
             reuse="link_only" if kind == "source" else "original",
             rights_record="synthetic8d-test-only",
+            **(
+                dict(
+                    evidence=dict(
+                        verification_record="test", attribution="test", restrictions="isolated"
+                    ),
+                    **(
+                        {"classification": "administrative"}
+                        if kind == "source"
+                        else {"category": "application"}
+                    ),
+                )
+                if kind in ("source", "guide")
+                else {}
+            ),
             **fields,
         )
 
@@ -69,6 +83,20 @@ def cards() -> Data:
                 sources=sources,
             )
         )
+        if study:
+            items.append(
+                item(
+                    "lesson",
+                    topic + "-lesson",
+                    topic=pin(topic),
+                    concepts=[pin(concept)],
+                    sources=sources,
+                    title=text("Read the card", "Lire la fiche"),
+                    body=text(
+                        f"Test pair: {name} and {city}.", f"Paire de test : {name} et {city}."
+                    ),
+                )
+            )
         for i, difficulty in enumerate(("introductory", "intermediate", "advanced")):
             binary = i == 1
             prompt = text(
@@ -107,23 +135,59 @@ def cards() -> Data:
                     ),
                 )
             )
+    if study:
+        link = json.loads(DEMO.read_text())["items"][1]
+        items.append(
+            item(
+                "source",
+                "application",
+                **{k: link[k] for k in ("title", "url", "locator", "authority")},
+            )
+        )
+        items.append(
+            item(
+                "guide",
+                "check",
+                sources=[pin("application")],
+                title=text("Test checklist", "Liste de test"),
+                disclaimer=text("Test only. No advice.", "Test uniquement. Aucun conseil."),
+                steps=[
+                    dict(
+                        instruction=text("Find the official link.", "Repérez le lien officiel."),
+                        checklist=[text("Check the address.", "Vérifiez l’adresse.")],
+                        handoff=link["url"],
+                    )
+                ],
+            )
+        )
     return dict(schema_version=1, items=items)
 
 
-def publish(client: TestClient, config: Settings, staff: dict[str, dict[str, str]]) -> Data:
+def publish(
+    client: TestClient, config: Settings, staff: dict[str, dict[str, str]], *, study: bool = False
+) -> Data:
     if config.environment != "testing" or not config.database_url.get_secret_value().endswith(
         "@127.0.0.1:55433/cp_test"
     ):
         raise RuntimeError("Requires isolated test database")
-    bundle = cards()
-    result = client.post(IMPORT, json=bundle, headers=staff["editor"])
+    bundle = cards(study=study)
+    result = confirmed_import(client, staff["editor"], bundle)
     assert result.status_code == 200
     for row in result.json()["items"]:
-        for role, action, version in (("editor", "submit", 1), ("reviewer", "approve", 2)):
+        for role, action, version in (
+            ("editor", "submit", 1),
+            ("reviewer", "approve", 2),
+            ("reviewer", "publish", 3),
+        ):
             response = client.post(
                 f"admin/content/{row['id']}/actions",
                 headers=staff[role],
-                json=dict(action=action, version=version, reason="fixture_check"),
+                json=dict(
+                    action=action,
+                    bilingual=action == "approve",
+                    version=version,
+                    reason="fixture_check",
+                ),
             )
             assert response.status_code == 200
     return bundle
@@ -173,7 +237,9 @@ def test_isolated_cards(
         other.headers["Origin"] = config.public_origin
         other.headers["X-CSRF-Token"] = other.get("auth/context").json()["csrf_token"]
         assert (
-            other.post(IMPORT, json=cards(), headers=staff["editor"]).json()["code"]
+            other.post(IMPORT + "?dry_run=true", json=cards(), headers=staff["editor"]).json()[
+                "code"
+            ]
             == "test_inventory_only"
         )
         assert (
@@ -182,3 +248,36 @@ def test_isolated_cards(
             ).status_code
             == 409
         )
+
+
+def test_study_history(
+    client: TestClient, config: Settings, staff: dict[str, dict[str, str]]
+) -> None:
+    items = publish(client, config, staff, study=True)["items"]
+    learner = staff["learner"]
+    guide = items[-1]
+    for locale, lesson in zip(
+        ("en", "fr"), [i for i in items if i["kind"] == "lesson"], strict=True
+    ):
+        params = {"locale": locale}
+        view = client.get("lessons/" + lesson["key"], params=params).json()
+        assert view["body"] == lesson["body"][locale]
+        page = client.get("guidance/" + guide["key"], params=params).json()
+        assert page["title"] == guide["title"][locale]
+        path = "me/completions/" + view["revision_id"]
+        for _ in range(2):
+            assert client.put(path, headers=learner).status_code == 204
+        session = client.post(
+            "practice/sessions",
+            headers=learner,
+            json=dict(locale=locale, length=1, topic=lesson["topic"]["key"]),
+        ).json()
+        q = session["question"]
+        assert not {"correct", "explanation"} & q.keys()
+        payload = dict(session_id=session["id"], revision=q["id"], choice=q["options"][0]["id"])
+        headers = learner | {"Idempotency-Key": str(uuid4())}
+        for _ in range(2):
+            assert client.post("practice/answers", headers=headers, json=payload).status_code == 200
+    for role, count in (("learner", 2), ("editor", 0)):
+        report = client.get("me/progress", headers=staff[role]).json()
+        assert report["lesson_events"] == report["practice"]["count"] == count

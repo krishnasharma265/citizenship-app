@@ -131,3 +131,37 @@ Migration `9ec0039a5560` follows `6bb9e08194f5`. The existing progress_observati
 The learner/time/id index serves bounded activity windows. The earlier evidence-kind index remains. A partial learner/finalized index covers COMPLETED examination outcome queries. Outcomes come from immutable examination results without duplicating events. Batches insert in deterministic ID order with one conflict reconciliation query when needed. Every producer retains its existing unit of work. No aggregate tables, cross-module updates or backfills were added.
 
 The [evidence contract](architecture/LEARNING_EVIDENCE_CONTRACT.md) defines identity, transaction and erasure semantics. [Analytics](architecture/PROGRESS_ENGINE.md) describes the hierarchy and time-window projections.
+
+## Phase 9B editorial history
+
+Migration d89ad423c712 follows 9ec0039a5560. It adds nullable request_id (UUID) and outcome (string) to publication_audit. Historical immutable rows are left untouched. Resource key and revision are resolved through the immutable release foreign key. The same transaction appends an event for each created or transitioned release, including supersession. Dry runs roll back. Unchanged imports do not append duplicate events. Failed requests produce no committed mutation. The request log carries the HTTP outcome. Downgrading discards the new correlation and outcome columns.
+
+Concept descriptions use the existing feature-owned JSONB snapshots. The fingerprint excludes a missing description to preserve pre-9B import identity. No hierarchy, completion, question or evidence keys were changed. Revision edits use consecutive immutable snapshots. The staff index searches both title translations, returns bounded pages and computes dependency visibility on read. Profile the JSON search and recursive visibility query against representative volumes before increasing limits.
+
+## Phase 9C examination proposals
+
+Upgrade order is `9ec0039a5560` → `d89ad423c712` (nullable audit correlation and outcome) → `f281ba374a29`. The latter extends publication_identity_kind_check with specification and adds examinations_proposal with a release_id primary key referencing publication_release and a required JSONB document. The publication_frozen trigger rejects updates and deletes. Downgrade reinstates the old constraint first and fails if specification identities exist. Attempt and question tables are unchanged.
+
+Before upgrading an existing environment, check the current revision, constraint name and any collision with reserved key canada-mock. Obtain explicit approval and a verified restorable backup before changing the active mobile database. Rehearse on a restored copy. Upgrade before starting the new code and run `alembic check`. Never discard editorial history to force a downgrade.
+
+## Phase 9D independent approval
+
+Migration ae9d20fe2310 follows f281ba374a29. It extends publication_release_state_check with approved and requires a reviewer in that state. The existing reviewer/author inequality, unique published key and frozen snapshot triggers remain. New nullable publication_audit columns store previous_state, reviewer, comment and bilingual. Historical audit records remain untouched. The release UUID resolves the stable key and revision. The approved queue uses the existing state index. No learner tables or exam rules change.
+
+Rehearse upgrades on a restored copy. A destructive downgrade is refused to preserve append-only review evidence. Plan backup, restore and reconciliation before an authorized upgrade. Never run the migration against an active database without explicit approval.
+
+## Phase 9E legal evidence
+
+No migration. Alembic head remains ae9d20fe2310. Existing legal source, rule and citizenship guide JSONB snapshots hold classification or category and the evidence object. Absent new fields are excluded from historical fingerprint calculation. No backfill, synthetic verification or changes to release, attempt or learner tables. Revision history joins through the existing stable key. Reviewer identity, attestation, timestamp, action and comments remain in the frozen editorial audit trail. Source impact follows publication_dependency from the exact release through a recursive deduplicated query. Verification status and the reverification queue are evaluated at read time.
+
+## Phase 9F import receipts
+
+Migration b9f14ec31501 follows ae9d20fe2310. It adds publication_import_event keyed by (import_id, final), allowing one preview and one terminal event. The actor/time index supports scoped history. The existing publication_frozen trigger prevents updates and deletes. Downgrade refuses to discard receipt history.
+
+Each row stores the actor, timestamp, correlation UUID, SHA-256 digest, format, schema version, content selection, policy, outcome, editorial audit watermark and a JSONB result with counts and applicable created revision IDs. Files and row-level diagnostic bodies are excluded. Draft and publication_audit inserts share the success receipt transaction. The existing advisory lock serializes import and editorial decisions. No learner or attempt schema changes. Rehearse restore and migration on a copy and obtain explicit approval before changing any active database.
+
+## Phase 9G · ca907ac017ab after b9f14ec31501
+
+Extend auth_credential_role_check for administrator. New users_account rows receive UTC registered_at via the application. Legacy rows remain null. Add timestamp indexes for registrations, observations, practice and exam starts, publication audit, import receipts and administration events.
+
+administration_event uses UUID id, actor and request_id, timestamp at, action, resource, previous, reason and outcome. Detached identifiers preserve evidence through account deletion. The publication_frozen trigger rejects row updates and deletes. See [retention controls](architecture/AUDIT_LOG_POLICY.md). Downgrade refuses destructive removal. Active migration requires separate authorization, verified backup, restore rehearsal and index lock planning.

@@ -1,0 +1,81 @@
+.bank .filters,
+.bank .figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.bank .figures {
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+.bank .figures div,
+.bank .pin-info {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 12px;
+}
+.bank .figures strong {
+  display: block;
+  font-size: 22px;
+}
+.bank .facets > div,
+.bank .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.bank .answer {
+  display: grid;
+  grid-template-columns: 48px 1fr 1fr 46px;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+.bank .answer input[type="radio"],
+.bank .choices input[type="checkbox"] {
+  width: 18px;
+  display: inline;
+  vertical-align: middle;
+  accent-color: var(--green);
+  margin: 0 5px 0 0;
+}
+.bank .choices legend {
+  margin-bottom: 8px;
+}
+.bank .pin-info {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.bank .preview li {
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
+.bank .preview .feedback {
+  margin: 12px 0;
+}
+.bank .answer input[readonly] {
+  background: var(--bg);
+}
+.bank .answer button {
+  align-self: end;
+}
+@media (max-width: 760px) {
+  .bank .answer {
+    grid-template-columns: 44px minmax(0, 1fr);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+  }
+  .bank .answer label:nth-child(3) {
+    grid-column: 2;
+  }
+  .bank .answer button {
+    grid-area: 2/1;
+  }
+  .bank .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bank .filters > * {
+    min-width: 0;
+  }
+}

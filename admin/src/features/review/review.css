@@ -1,0 +1,45 @@
+.review .compare {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+.review .compare strong,
+.review .compare small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 5px;
+}
+.review .previous {
+  background: var(--bg);
+  padding: 9px;
+  margin-bottom: 8px;
+  border-left: 3px solid #cb9647;
+}
+.review summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.review input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.review .state-approved {
+  background: var(--mint);
+  color: var(--green);
+}
+.review label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.review input[type="checkbox"] {
+  margin-top: 1px;
+}
+.review select {
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}

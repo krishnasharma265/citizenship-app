@@ -7,12 +7,13 @@ from pydantic import Field, model_validator
 
 from citizenpath.content import Document, Key, Value
 from citizenpath.modules.citizenship_guidance.public import Guide
+from citizenpath.modules.examinations.public import Proposal
 from citizenpath.modules.learning.public import Chapter, Concept, Lesson, Topic
 from citizenpath.modules.legal_content.public import Rule, Source
 from citizenpath.modules.questions.public import Question
 
 Item = Annotated[
-    Source | Rule | Chapter | Topic | Concept | Lesson | Question | Guide,
+    Source | Rule | Chapter | Topic | Concept | Lesson | Question | Guide | Proposal,
     Field(discriminator="kind"),
 ]
 
@@ -29,9 +30,13 @@ class Bundle(Value):
 
 
 class Decision(Value):
-    action: Literal["submit", "approve", "reject", "withdraw"]
+    action: Literal["submit", "approve", "reject", "withdraw", "publish", "correct", "comment"]
     version: int = Field(ge=1, strict=True)
     reason: Key
+    comment: str | None = Field(
+        default=None, min_length=1, max_length=1000, pattern=r"^[^<>\x00]+$"
+    )
+    bilingual: bool = Field(default=False, strict=True)
 
 
 class Problem(Exception):
@@ -47,7 +52,16 @@ def parse(payload: object) -> Item:
 
 
 def fingerprint(doc: Document) -> str:
-    return sha256(doc.model_dump_json().encode()).hexdigest()
+    # Preserve the original canonical encoding of pre-description concept snapshots.
+    if isinstance(doc, Concept) and doc.description is None:
+        return sha256(doc.model_dump_json(exclude={"description"}).encode()).hexdigest()
+    # Absent Phase 9E metadata must not change existing snapshot fingerprints.
+    extra = {
+        field
+        for field in ("classification", "category", "evidence")
+        if getattr(doc, field, None) is None
+    }
+    return sha256(doc.model_dump_json(exclude=extra).encode()).hexdigest()
 
 
 def acyclic(edges: dict[str, set[str]]) -> None:
@@ -58,16 +72,27 @@ def acyclic(edges: dict[str, set[str]]) -> None:
 
 
 def transition(author: UUID, actor: UUID, state: str, action: str) -> str:
-    if action in {"approve", "reject"} and author == actor:
+    if action in {"approve", "reject", "correct", "publish"} and author == actor:
         raise Problem("independent_review_required", status=403)
     if action == "submit" and author != actor:
         raise Problem("author_required", status=403)
     allowed = {
         ("draft", "submit"): "in_review",
-        ("in_review", "approve"): "published",
+        ("in_review", "approve"): "approved",
+        ("in_review", "comment"): "in_review",
+        ("in_review", "correct"): "rejected",
+        ("approved", "publish"): "published",
+        ("approved", "reject"): "rejected",
+        ("approved", "correct"): "rejected",
         ("in_review", "reject"): "rejected",
         ("published", "withdraw"): "withdrawn",
     }
     if (state, action) not in allowed:
         raise Problem("invalid_transition")
     return allowed[state, action]
+
+
+def unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
+    if len(dict(items)) != len(items):
+        raise ValueError("Duplicate JSON property")
+    return dict(items)

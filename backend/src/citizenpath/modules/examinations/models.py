@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
 from citizenpath.content import Locale
+from citizenpath.infrastructure.content import Snapshot
 from citizenpath.infrastructure.database import Base
 from citizenpath.modules.progress.public import Outcome
 from citizenpath.modules.questions.public import MockItem
@@ -202,3 +203,10 @@ class Attempts:
             .order_by(ExamRow.finalized, ExamRow.id)
         )
         return [Outcome(*row) for row in rows]
+
+
+class ProposalRevision(Snapshot, Base):
+    __tablename__ = "examinations_proposal"
+
+
+Index("ix_report_examinations_attempt", ExamRow.started)

@@ -82,3 +82,57 @@ Never log email links, cookie headers, bearer values, passwords or response bodi
 - Device settings contain only language, theme and bold text. Test Android SharedPreferences and iOS UserDefaults on hardware, including restart, reinstall, platform privacy declarations and account changes. Never store identifiers, session lists, credentials, check marks or learning history in preferences.
 - Public guidance uses the publication-filtered list and detail endpoints and requires exact source revisions. Refresh on resume and UTC date rollover. Confirm the full external URL and recheck the guide, references and target before handoff. Allow only HTTPS and the exact hosts www.canada.ca, ircc.canada.ca, www.ircc.canada.ca and laws-lois.justice.gc.ca. Reject credentials, ports, deceptive authorities, whitespace and backslashes. Pass only the URL to the platform. Further browser redirects are outside app control.
 - All in-app privacy and terms text remains draft material. Require independent legal, privacy, bilingual and accessibility review, verified support contacts, current rights and publication approval before release. No immigration records, identity documents or checklist submissions are accepted.
+
+## Phase 8H regression boundary
+
+The mobile provider scopes secure refresh storage to environment and origin. The session controller keeps bearer credentials in memory, shares an in-flight rotation and locks on failed local erasure. Android disables application backup and restricts debug HTTP to local aliases. Display preferences use theme, locale and bold keys. Release configuration requires a production HTTPS origin. Source inspection cannot establish native storage or device log behaviour.
+
+The isolated identity tests check captured logs for email, verification token, refresh secret and password, reject refresh replay and verify loss of access after reset, logout and deletion. Erasure tests exercise worker routines separately from the running development worker. Review native logs, backup exclusion, account switching, revocation after restart and operational erasure independently before release.
+
+Keep synthetic8d- records within disposable testing databases. Use the editorial API and separate editor and reviewer credentials. Never export fixtures, copy test databases to shared environments or disable the non-testing visibility filter. See [regression evidence](testing/INTEGRATION_TEST_REPORT.md).
+
+## Phase 9A browser administration
+
+Staff sign-in requires existing password and TOTP checks. Login and cookie rotation are followed by live [staff authorization](architecture/ADMIN_AUTHORIZATION.md). Learners are denied even on direct routes. Only the server decides permissions. Registration accepts no role. The local helper is restricted to fresh synthetic identities in dedicated local admin databases. Keep it out of production packaging and keep enrollment files outside the frontend and repository.
+
+The browser stores no bearer, refresh secret, password or MFA seed in web storage. Session expiry, account changes and logout invalidate the in-memory query cache. Web Locks serialize signed context and cookie mutations by origin. BroadcastChannel signals session changes without transmitting authentication data. A failed logout blocks automatic restoration and requires attention to cookie cleanup and remote revocation. Do not treat a lost network response as proof of revocation.
+
+Maintain strict SameSite and HttpOnly cookies, Secure and __Host- names on HTTPS, exact Origin validation, signed CSRF, sensitive-log exclusion, access controls and refresh replay detection. Keep development on loopback with a separate browser profile. Never place credentials in Vite defines or frontend test artifacts. Before public hosting require dedicated HTTPS origin review, CSP and framing policy, dependency and XSS review, staff onboarding and factor recovery procedures, revocation monitoring, audit retention, accessibility and all existing legal and privacy gates.
+
+## Phase 9B learning content
+
+The server guards the [learning index and mutation contracts](API_DOCUMENTATION.md#phase-9b-learning-management) independently of navigation. Query kinds exclude questions. The client uses constrained relative paths and validated responses, plain text and React escaping. Never render author input as HTML. Context acquisition and editorial POSTs share the browser lock. No offline mutation queue or silent retries. A renewed session requires an explicit retry. Do not enter private notes, credentials or tokens in keys, rights records or reason codes.
+
+Committed audit records contain the staff identifier, action, exact release reference, resulting state, time, reason code and server-generated request correlation. A failed audit insert aborts the mutation. No content body or credentials are added to these records. Independent bilingual, legal, source, rights, temporal, accessibility, privacy and security review remain mandatory.
+
+## Phase 9C question confidentiality
+
+Staff inventory and proposal reads enforce editor or reviewer roles. Answer keys belong in authorized editorial detail only during authoring. Keep drafts, previews and answer bodies out of logs, telemetry, audit reasons and browser traces. Render author text as escaped text. Existing origin, CSRF, MFA and session checks apply. Learner attempt delivery retains its existing answer projection.
+
+Editorial writes share the release transaction and audit trail with actor, action, release reference, timestamp, outcome and request correlation. Failed writes cannot commit partial decisions. Stable pools, frozen snapshots and version checks protect historical records. Direct specification approval is forbidden. Submission checks current inventory and confers no authority to activate rules.
+
+## Phase 9D review boundary
+
+Only editor and reviewer sessions may inspect revision-specific history, sources and answer material. Global audit reads remain auditor-only. Review notes are retained, escaped and visible to editorial staff. Omit personal information, credentials and answer keys. Browser mutations use the existing exact Origin and CSRF checks. No automatic replay. The server checks independent authority and the version under the write lock. Publication requires a recorded bilingual approval for the same frozen revision and repeated [publication checks](architecture/PUBLICATION_POLICY.md).
+
+Successful changes append the authenticated actor, reviewer context, release reference, previous state, outcome, action, reason, note, timestamp and correlation ID atomically. Rejected transactions commit no decision. Request logs retain status and correlation without request bodies. Existing database triggers prohibit audit updates and deletes. Keep trigger ownership separate from runtime privileges.
+
+## Phase 9E official sources
+
+Source URLs and guide handoffs use HTTPS with exact hosts www.canada.ca, laws-lois.justice.gc.ca, ircc.canada.ca and www.ircc.canada.ca. Reject credentials, ports, unrelated hosts, backslashes, embedded whitespace and control characters. The registry displays literal text and performs no server-side network requests or automatic navigation. Inspect official destinations and redirects independently.
+
+Keep evidence references, licensing notes and staff decisions out of learner responses and logs. Draft dates and rights metadata remain author assertions until independent review. Approval and publication check verification, reuse evidence, attribution, restrictions and pinned dependencies under the existing transaction lock. Prior incomplete source metadata cannot support new decisions. Published withdrawal requires an explanation. [Verification policy](architecture/SOURCE_VERIFICATION_POLICY.md) applies alongside all existing release gates.
+
+## Phase 9F untrusted imports
+
+Editor-only endpoints stream at most 2 MiB into memory per upload. Accept uncompressed JSON or CSV with a declared matching media type. Enforce strict UTF-8, structural and record limits, duplicate property rejection, stable identities and exact pins. The service never executes fields, fetches a submitted URL or writes temporary uploads to disk. The testing namespace remains restricted. Use ingress body and rate limits in any future deployment.
+
+Treat input as confidential, including question keys and answers. Keep it out of request logs, traces and storage outside authorized editorial snapshots. Export only validation metadata. The browser quotes CSV cells, doubles embedded quotes and prefixes formula-like values with an apostrophe. Protect downloaded reports and remove them when no longer needed.
+
+Actor-bound confirmation includes file digest, version, format, selection and policy. Repeat validation inside the write lock. Never infer publication approval from a successful upload. [Bulk import guarantees](architecture/BULK_IMPORT_ARCHITECTURE.md) apply alongside existing independent bilingual review, legal evidence and licensing requirements.
+
+## Phase 9G staff controls
+
+Administrator grants are limited to account management and aggregate reporting in addition to ordinary self-service. Audit access remains separate. Enforce current role and session, staff MFA, signed browser context and exact Origin. Refresh does not renew the ten-minute sensitive operation window. Require coded reasons and transactional audit writes. No personal directory exports, email search, learner history views or impersonation.
+
+See [protected accounts](architecture/ADMIN_USER_MANAGEMENT.md), [cohort limits](architecture/ADMIN_ANALYTICS.md) and [retention and download controls](architecture/AUDIT_LOG_POLICY.md). Review database privileges, export handling, retention and residual small-group inference before release.

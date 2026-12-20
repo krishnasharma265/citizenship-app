@@ -258,3 +258,107 @@ Verified the Phase 8F record and 62-test completion log before implementation. B
 Widget and unit checks cover conditional edits, signed writes, settings restoration in a fresh app scope, system theme, bold text, language switching, recovery, confirmed and cancelled revocation, listed-session ordering, deletion proof and confirmation, local cleanup, network loss, retries and authentication expiry. Synthetic guidance fixtures cover empty, expired, withdrawn and invalid-source responses, temporary checklist semantics, draft labels, official site confirmation, deceptive URL rejection and withdrawal during confirmation. French profile, security and guidance layouts exercised 320 × 568 logical pixels at double text size.
 
 Flutter tests simulated the native settings and browser channel. No real browser launch, physical storage persistence, native Android or iOS compilation, screen reader, production email, final erasure worker or backup verification was performed. The live test used in-memory credential storage and a temporary loopback harness. No real account, document or policy was used or approved.
+
+## Phase 8H · 2026-12-20
+
+The [integration report](testing/INTEGRATION_TEST_REPORT.md) records 72 backend passes, zero skips, one deprecation warning, clean Ruff and Mypy checks, schema head and live outage recovery. The [device report](testing/DEVICE_TEST_REPORT.md) records failed tool lookups. No Flutter tests ran this phase. No APK or native results. See [issues](testing/KNOWN_ISSUES.md) and [readiness](testing/RELEASE_READINESS.md).
+
+## Phase 8H.1 · 2026-12-20 · Development environment recovery
+
+This follow-up supersedes the missing Flutter commands in the 8H run. See the [Ubuntu installation and device handoff](testing/DEVICE_TEST_REPORT.md#phase-8h1--ubuntu-recovery--2026-12-20).
+
+| Command or check | Observed result |
+|---|---|
+| flutter --version and dart --version | Flutter 3.50.3 stable at 493b58a7f9, Dart 3.14.3 |
+| java -version and ./gradlew --version (from mobile/android) | Corretto 17.0.21.1, Gradle 9.5.0 |
+| flutter pub get --enforce-lockfile | Passed. Kept material_color_utilities 0.13.0, test_api 0.7.14 and vector_math 2.4.3 despite update notices. No lockfile change |
+| flutter gen-l10n | Passed with project l10n.yaml and no tracked source change |
+| flutter analyze --no-pub | No issues in 11.4 s |
+| flutter test --no-pub -r expanded | 77 passed in 13 s |
+| adb devices -l | No attached Android target. Flutter detected Linux and Chrome |
+| alembic upgrade head, current and check | 9ec0039a5560, no new operations |
+| Live backend | Dedicated PostgreSQL on 55434. API and worker active under user services. Both localhost:8000 health endpoints returned ok across commands |
+
+The initial command-scoped API launch did not persist. Transient user services resolved that issue. No change to runtime code. Flutter tests use fixtures and mocked native channels. They provide no physical storage, Android lifecycle or iOS evidence.
+
+### Android artifact
+
+The [debug build command and verification](testing/DEVICE_TEST_REPORT.md#toolchain-checks-and-debug-build) succeeded. Gradle assembleDebug took 532.3 seconds. Android CMake 3.22.1 and SDK platform 35 were added under the user SDK during the build. APK v2 signature verified. Manifest inspection confirmed package, launcher and SDK levels. Both service health checks remained successful after the build. Doctor still reports unaccepted Android licenses and missing Linux desktop prerequisites. Neither blocked this APK.
+
+- Path `mobile/build/app/outputs/flutter-apk/app-debug.apk`
+- SHA-256 `7eda1c5bb9f26e71d36d3d7a295e50319be5a6eb10601d31427b842046c489d5`
+- No installation, physical-device, emulator or iOS verification. The debug artifact is local and excluded from version control.
+
+## Phase 9A · 2026-12-20 · Staff administration
+
+Ubuntu 26.04, Node 22.23.2, local npm 11.21.3, Python 3.14 and isolated PostgreSQL 18. The offline npm cache was incomplete. npm 10.9.8 failed internally during peer resolution. A temporary npm 11 invocation installed the dependencies and produced the lockfile. No system npm upgrade. The initial lint command found no tests directory entries before browser cases were written. The completed tree passed.
+
+| Command | Observed evidence |
+|---|---|
+| backend · alembic upgrade head and pytest -q | 73 passed in 61.45 s, zero skips, one existing Starlette TestClient deprecation warning |
+| backend · ruff check, ruff format --check, mypy src tests migrations tools | Clean, 82 files formatted, 81 typed files passed |
+| admin · npx --yes npm@11 install --prefer-offline --no-audit --no-fund | Installed 259 packages. Dependency vulnerability audit was not run |
+| admin · npm run lint and npm run typecheck | Passed |
+| admin · npm test | Four Vitest cases passed. Adapter-based concurrent 401 coalescing, bounded retries, changed-session isolation and abort handling |
+| admin · npm run build | Strict TypeScript and Vite production build passed. Rollup discarded two unsupported Zod comment annotations. No deployment |
+| admin · CP_TEST_DIR set to private disposable directory, npm run e2e | Final five Playwright cases passed in 17.0 seconds against live loopback FastAPI and PostgreSQL in headless Chrome |
+
+The browser run used fresh MFA staff identities and a learner. Editor login, HttpOnly restoration, dashboard, search empty state, theme restoration, restricted deep link, confirmed logout and reload passed. Learner access was rejected and the cookie cleared. Reviewer navigation, horizontal fit at 360 × 740 and Escape dismissal passed. An intercepted context network failure exercised retry. An intercepted auditor logout failure verified that reload remained blocked. Browser tests used role and label queries. No screen reader or other browser engine was verified.
+
+The backend suite covered registration role injection, CSRF, Origin, staff MFA, replay and revocation, concurrent rotation, role-specific audit denial, cross-account isolation and staff-context rejection after logout. Scanning the final browser and server logs found none of the generated fixture emails, passwords, MFA seeds or checked credential markers. This was a targeted check. No production HTTPS, penetration test or independent accessibility assessment was performed.
+
+The disposable test cluster and enrollment files were removed. The existing mobile API and worker remained active and both mobile probes returned ok. These results do not complete Phase 8H.2 physical Android testing or iOS verification.
+
+## Phase 9B · 2026-12-20 · Learning management
+
+Used isolated PostgreSQL 18 databases for backend and browser testing. Alembic upgrade head and check passed. The production database and mobile catalogue were not migrated.
+
+| Verification | Result |
+|---|---|
+| pytest -q | 75 passed in 51.88 s, no skips, one existing Starlette TestClient deprecation warning |
+| Ruff check and format --check, Mypy src tests migrations tools | Passed. 83 files formatted and 82 source files typed |
+| npm run lint, npm run typecheck, npm test | Passed. Seven Vitest tests including bilingual validation and signed mutation retry prevention |
+| npm run build | Strict compilation and Vite production build passed. Rollup removed unsupported Zod comment annotations |
+| npm run e2e | Six headless Chrome tests passed against real loopback FastAPI and PostgreSQL in 32.2 s |
+| npm run e2e -- tests/learning.spec.ts | Extended workflow passed in 21.2 s after disabling offline mutation deferral |
+
+The first Chrome authoring run caught a successful save followed by an invalid empty history key. Opening the server-returned key and ID fixed the failure. The final workflow created all four content types, selected exact sources and hierarchy pins, validated plain text, checked HTML rejection and preview safety, published a test chapter through an independent reviewer API session, created a replacement without altering the published revision, edited and submitted a bilingual lesson and confirmed withdrawal at a 390-pixel viewport. An offline save failed visibly. Reconnection did not replay the mutation. The test then explicitly saved the draft.
+
+Backend cases checked role denial, history filters, pagination, exact revision lookup, stale versions, rollback-only imports, audit correlation and rollback on a deliberately failed audit insert. Existing publication, prerequisite, expiry, withdrawal, evidence, authentication and session regressions remained included. No physical-device, iOS, production, independent accessibility or load testing was performed.
+
+## 2026-12-20 — Phase 9C
+
+- Read-only inspection of cp_device found 9ec0039a5560, the original audit columns, the expected identity constraint and no canada-mock collision. No active database migration or data change. On disposable PostgreSQL 18, rehearsed the upgrade from 9ec0039a5560 through d89ad423c712 to f281ba374a29 with Alembic. `alembic check` found no pending schema changes. This verifies schema compatibility on a clean database. An active-data restore rehearsal is still required.
+- Backend `pytest -q` passed 77 tests on a fresh isolated database after correcting an ambiguous inventory join and a missing test idempotency header. Coverage includes question validation, source and hierarchy links, pool isolation, revision races, unauthorized reads, stale decisions, shortage rejection, blocked activation, audit correlation, rollback and practice and exam regressions including pinned attempts and answer confidentiality. One Starlette TestClient/httpx deprecation warning. `ruff check`, `ruff format --check` and `mypy src tests migrations tools` passed.
+- Admin `npm test` passed 9 tests across 3 files. `npm run lint` and `npm run build` (including TypeScript) passed. Vite emitted nonblocking dependency annotation warnings.
+- `CP_TEST_DIR="$D" npm run e2e` passed 7 tests in headless Chrome against the local API and disposable cp_admin_test. Exercised staff sessions, denial and recovery, Phase 9B authoring, multiple-choice editing, escaped preview, true/false mock authoring, independent review, inventory filters, insufficient inventory and submission of a revised proposal. The active baseline stayed unchanged. No physical device, cross-browser, deployment or production content verification.
+
+## 2026-12-20 — Phase 9D
+
+- Isolated PostgreSQL 18 only. Upgraded a disposable database to Phase 9C f281ba374a29, then ran `alembic upgrade head` to ae9d20fe2310 and `alembic check` with no pending changes. Fresh test databases exercised the full migration chain. No active database upgrade, production approval or deployment.
+- `pytest -q` passed 79 tests in 25.89 seconds. The initial regression run exposed an older fixture missing the bilingual attestation. Updated publication fixtures to perform explicit approval and separate publication. Tests cover staff queue access, filters, history, comparison, independent authority, missing verification and licensing, effective dates, expiry after approval, comments and correction requests, stale revision refusal, concurrent 200/412 decisions, audit rollback, supersession, immutable records, withdrawal and historical learner regressions. One existing Starlette TestClient/httpx deprecation warning.
+- `ruff check`, `ruff format --check`, `mypy src tests migrations tools` and `git diff --check` passed. Admin `npm test` passed 11 tests in four files. `npm run lint`, Prettier checks and `npm run build` including TypeScript passed. Vite emitted nonblocking dependency annotation warnings.
+- `CP_TEST_DIR="$D" npm run e2e` passed 7 tests in 27 seconds using headless Chrome, the loopback API and isolated synthetic identities. The first run timed out after submitting a comment. Waiting for the persisted timeline entry passed the focused rerun. The final full run covered narrow-screen source inspection, a comment, disabled approval before attestation, approval, reopening from the approved queue, publication and documented withdrawal. The bank regression covered plain-text script rejection and unchanged exam baseline. No cross-browser, mobile device or production verification.
+
+## 2026-12-20 — Phase 9E
+
+- Disposable PostgreSQL 18 on loopback only. Applied `alembic upgrade head` to the isolated admin fixture database. `alembic current` reported Phase 9D head ae9d20fe2310 and `alembic check` found no pending operations. No active database access or migration was needed.
+- `pytest -q` passed 81 tests in 28.83 seconds on a fresh database. New coverage includes URL and script rejection, bilingual validation, source revisions and edit races, classification gates, licensing, verification gaps, legacy source pins, effective cutoffs, stale records, affected content, withdrawal, authorization and audit history. Existing editorial, rollback, immutable snapshot, learner, practice and exam regressions passed. One existing Starlette TestClient/httpx deprecation warning.
+- `ruff check`, `ruff format --check`, `mypy src tests migrations tools` and `git diff --check` passed. Admin `npm test` passed 14 tests in five files. `npm run lint`, Prettier and `npm run build` including TypeScript passed. Nonblocking Vite dependency annotation warnings remain.
+- `CP_TEST_DIR="$D" npm run e2e` passed eight headless Chrome tests in 28.9 seconds against the isolated local API and synthetic identities. An initial populated textarea lookup timed out. Selecting by accessible textbox role passed the focused rerun and full suite. Exercised source creation, unsafe URLs, escaped preview, missing evidence, revision editing, submission, history, rule and guide drafting, unavailable pins and existing independent review and withdrawal flows.
+- The tests verify software controls using isolated fixtures. No external legal assertions or licenses were verified. No production content, device, cross-browser or deployment acceptance is implied.
+
+## 2026-12-20 — Phase 9F
+
+- Verified Phase 9E schema at ae9d20fe2310 on disposable PostgreSQL 18. Applied `alembic upgrade head` through b9f14ec31501. `alembic check` reported no pending operations. No active database migration.
+- `pytest -q` passed 90 tests in 32.67 seconds on a fresh database. Coverage includes JSON and CSV, malformed files, size limits, bilingual checks, XSS, missing pins, pool conflicts, duplicate policies, actor permissions, CSRF and Origin, nonmutating previews, checksum and policy mismatch, stale receipts, concurrent replay, audit correlation, rollback, published predecessor immutability and learner regressions. An initial test found hyphenated receipt IDs where HTTP correlation uses compact hex. Corrected and retested. One existing Starlette TestClient/httpx warning.
+- `pytest -q -s tests/benchmark_import.py` passed separately on a fresh isolated database. See [measured wall time, CPU and RSS](testing/IMPORT_PERFORMANCE_REPORT.md). `python -m citizenpath.import_content ../admin/public/import-v1/example.json` validated ten records locally.
+- `ruff check`, `ruff format --check`, `mypy src tests migrations tools` and `git diff --check` passed. Admin `npm test` passed 16 tests including CSV formula escaping. ESLint, Prettier and `npm run build` with strict TypeScript passed. Vite emitted nonblocking dependency annotation warnings.
+- `CP_TEST_DIR="$D" npm run e2e` passed nine headless Chrome tests in 38.6 seconds with the real local API and synthetic identities. Verified CSV error reporting and download, invalidation after policy changes, CSV and JSON draft execution, history after reload and existing staff workflows. No production, device or other browser verification.
+
+## Phase 9G · 2026-12-20
+
+- Isolated PostgreSQL 18 upgrade from b9f14ec31501 to ca907ac017ab and Alembic check passed. Fresh database pytest run passed 95 tests in 32.38 seconds with one Starlette TestClient deprecation warning. Ruff checks and format passed. Mypy passed 99 source files.
+- Covered role and session boundaries, protected administrator, stale versions, rollback on event failure, audit immutability and filters, purpose-bound downloads, CSV escaping, erasure worker compatibility, D7 retention, empty windows, UTC boundaries and practice withdrawal independent of mock inventory. Existing authentication, import and editorial regressions passed.
+- Admin typecheck, lint, 18 Vitest tests and production build passed. Playwright ran 11 tests in headless Chrome against the local API and disposable identities in 42.2 seconds. Verified MFA, account suspension and reactivation, reporting window, correlation filtering and both downloads. First run timed out on the Role locator. Using the accessible combobox name corrected the test.
+- Fixed a PostgreSQL registration grouping error during focused testing. [Isolated analytics benchmark](testing/ANALYTICS_PERFORMANCE_REPORT.md) passed separately. No active database, production data or physical devices were used.

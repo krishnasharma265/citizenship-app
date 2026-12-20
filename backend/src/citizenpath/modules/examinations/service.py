@@ -1,52 +1,16 @@
 """Independent Canadian preparation attempts. Callers supply one transaction per command."""
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
-from typing import Literal, Protocol
+from datetime import datetime, timedelta
+from typing import Protocol
 from uuid import UUID, uuid4, uuid5
 
-from pydantic import Field
-
-from citizenpath.content import Locale, Value
+from citizenpath.content import Locale
 from citizenpath.modules.progress.public import Observation, Recorder
 from citizenpath.modules.questions.public import MockBank, MockItem
 
-
-class Specification(Value):
-    revision: int
-    count: int = Field(gt=0)
-    duration_seconds: int = Field(gt=0)
-    threshold: int = Field(gt=0)
-    languages: tuple[Locale, ...]
-    formats: tuple[str, ...]
-    policy: Literal["distinct_random_mock"]
-    effective_from: date
-    effective_until: date | None = None
-    sources: tuple[str, ...]
-    status: Literal["published", "draft", "retired"]
-
-    def available(self, today: date, locale: Locale) -> bool:
-        return (
-            self.status == "published"
-            and self.effective_from <= today
-            and (self.effective_until is None or today < self.effective_until)
-            and locale in self.languages
-            and self.threshold <= self.count
-        )
-
-
-CURRENT = Specification(
-    revision=1,
-    count=20,
-    duration_seconds=2700,
-    threshold=15,
-    languages=("en", "fr"),
-    formats=("multiple_choice", "true_false"),
-    policy="distinct_random_mock",
-    effective_from=date(2026, 12, 18),
-    sources=("B4", "B"),
-    status="published",
-)
+from .public import CURRENT as CURRENT
+from .public import Specification as Specification
 
 
 class Refused(Exception):
